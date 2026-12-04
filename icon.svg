@@ -1,1 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#10100e"/><rect x="20" y="20" width="472" height="472" rx="82" fill="none" stroke="#d5b36a" stroke-width="12"/><path d="M155 370V142h113c70 0 112 37 112 100s-42 100-112 100h-45v28zm68-87h43c31 0 47-14 47-41s-16-41-47-41h-43z" fill="#e5c77f"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b0"/><stop offset=".28" stop-color="#e8bf61"/><stop offset=".58" stop-color="#9d681c"/><stop offset=".82" stop-color="#f8d982"/><stop offset="1" stop-color="#8b5715"/></linearGradient>
+ <radialGradient id="bg"><stop stop-color="#242018"/><stop offset="1" stop-color="#050505"/></radialGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<rect x="17" y="17" width="478" height="478" rx="98" fill="none" stroke="url(#gold)" stroke-width="9"/>
+<rect x="31" y="31" width="450" height="450" rx="84" fill="none" stroke="#9d762e" stroke-opacity=".35" stroke-width="2"/>
+<!-- bold D monogram -->
+<path d="M142 112h106c104 0 166 57 166 144S352 400 248 400H142V112zm69 62v164h38c61 0 96-28 96-82s-35-82-96-82h-38z" fill="url(#gold)" fill-rule="evenodd"/>
+<!-- dragon head and neck silhouette -->
+<path d="M86 218c26-20 45-43 56-73l27 21 9-51 28 38 41 9-24 18 42 17-44 12-29 34-21-19-24 45-13-34-31 22 10-35-27-4z" fill="url(#gold)" filter="url(#glow)"/>
+<path d="M174 174l26 7-17 8" fill="none" stroke="#251708" stroke-width="6" stroke-linecap="round"/>
+<circle cx="205" cy="174" r="5" fill="#c52218"/>
+<!-- rising candles -->
+<g stroke-linecap="round" stroke-width="7">
+ <path d="M344 260v82M379 226v100M414 194v112" stroke="#e4bd64"/>
+ <rect x="333" y="281" width="22" height="37" rx="4" fill="#18b96a" stroke="#18b96a"/>
+ <rect x="368" y="247" width="22" height="42" rx="4" fill="#18b96a" stroke="#18b96a"/>
+ <rect x="403" y="214" width="22" height="47" rx="4" fill="#18b96a" stroke="#18b96a"/>
+</g>
+<path d="M323 356c32-8 66-34 105-79" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/>
+<path d="M412 278l17-8-4 18" fill="none" stroke="#f4d27e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
