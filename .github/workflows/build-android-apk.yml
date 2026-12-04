@@ -44,6 +44,15 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Generate branded Android launcher icons
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+          mkdir -p assets
+          convert -background "#080807" icon.svg -resize 1024x1024^ -gravity center -extent 1024x1024 assets/icon-only.png
+          convert -background "#080807" icon.svg -resize 512x512 -gravity center -extent 512x512 assets/splash.png
+          npx --yes @capacitor/assets generate --android --assetPath assets
+
       - name: Sync app assets
         run: npx cap sync android
 
