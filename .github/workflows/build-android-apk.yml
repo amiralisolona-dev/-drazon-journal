@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "index.html"
+      - "sw.js"
       - "manifest.webmanifest"
       - "icon.svg"
       - "package.json"
