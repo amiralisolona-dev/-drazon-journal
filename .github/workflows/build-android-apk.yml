@@ -58,6 +58,21 @@ jobs:
       - name: Sync app assets
         run: npx cap sync android
 
+      - name: Replace adaptive launcher foreground
+        run: |
+          convert assets/drazon-journal-logo.jpg -resize 310x310 -gravity center -background "#080807" -extent 432x432 assets/launcher-foreground.png
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            case "$density" in
+              mdpi) size=108 ;;
+              hdpi) size=162 ;;
+              xhdpi) size=216 ;;
+              xxhdpi) size=324 ;;
+              xxxhdpi) size=432 ;;
+            esac
+            mkdir -p "android/app/src/main/res/mipmap-$density"
+            convert assets/launcher-foreground.png -resize ${size}x${size} "android/app/src/main/res/mipmap-$density/ic_launcher_foreground.png"
+          done
+
       - name: Build installable debug APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
