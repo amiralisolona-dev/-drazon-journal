@@ -1,0 +1,21 @@
+{
+  "name": "DRAZON JOURNAL",
+  "short_name": "DRAZON",
+  "description": "ژورنال حرفه‌ای معاملات DRAZON",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#10100e",
+  "theme_color": "#10100e",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
