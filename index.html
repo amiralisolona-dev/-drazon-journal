@@ -37,6 +37,18 @@ input,select,textarea{width:100%;background:#f8faff!important;border:1px solid #
 @media(max-width:700px){main{padding:10px 12px 108px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hero h2{font-size:21px}.value{font-size:20px}.head .btn{padding:8px 10px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.tabs{margin:0 -2px}.card{border-radius:17px;padding:14px}.section{margin-top:22px}.foot{gap:7px}.foot .btn{padding:10px 8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
+/* Offline conversational coach - isolated UI */
+.coach-chat{display:flex;flex-direction:column;gap:9px;max-height:340px;overflow:auto;padding:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:15px;scroll-behavior:smooth}
+.coach-msg{max-width:92%;padding:10px 12px;border-radius:13px;font-size:13px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.coach-bot{align-self:flex-start;background:var(--surface);border:1px solid var(--line);color:var(--text);border-bottom-right-radius:4px}
+.coach-user{align-self:flex-end;background:#dce9ff;color:#18345e;border-bottom-left-radius:4px}
+.coach-prompts{display:flex;gap:7px;overflow:auto;padding:9px 0 2px;scrollbar-width:none}.coach-prompts .btn{white-space:nowrap;font-size:11px;padding:7px 10px}
+.coach-compose{display:flex;gap:8px;margin-top:8px}.coach-compose input{min-width:0;flex:1}.coach-compose button{flex:0 0 auto}
+.coach-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;font-size:10px;color:var(--muted)}.coach-foot .btn{font-size:10px;padding:6px 9px}
+body[data-theme="dark"] .coach-user{background:#203b61;color:#e7f0ff}
+@media(max-width:420px){.coach-msg{max-width:96%}.coach-foot{align-items:flex-start;flex-direction:column}}
+
 /* Persistent dark appearance */
 body[data-theme="dark"]{color-scheme:dark;--bg:#0b1220;--surface:#121d2e;--surface-2:#1a2a40;--line:#293950;--text:#e7edf7;--muted:#9aabc2;--shadow:0 10px 28px rgba(0,0,0,.22);background:linear-gradient(180deg,#111d30 0,#0d1727 260px,var(--bg) 100%);color:var(--text)}
 body[data-theme="dark"] .head{background:rgba(13,23,39,.91);border-color:#293950}
@@ -98,7 +110,7 @@ body[data-theme="dark"] .settings-group{background:var(--surface);border-color:v
 @media(prefers-reduced-motion:reduce){#startupSplash *,#startupSplash::before,#startupSplash::after{animation:none!important}.splash-emblem{opacity:1}}
 </style></head><body><div id="startupSplash" role="status" aria-label="در حال آماده‌سازی DRAZON JOURNAL"><div class="splash-content"><div class="splash-emblem" aria-hidden="true"><img src="./drazon-emblem.svg" alt=""></div><div class="splash-name">DRAZON JOURNAL</div><div class="splash-tagline">TRADE SMART. STAY AHEAD.</div><div class="splash-loader" aria-hidden="true"><span></span></div></div></div><main><header class="head"><div class="brand"><div class="logo"><img src="./drazon-emblem.svg" alt="DRAZON"></div><div><h1>DRAZON JOURNAL</h1><small>TRADE SMART. STAY AHEAD.</small></div></div><button class="btn" id="install" hidden>نصب برنامه</button></header><nav class="tabs"><button class="btn tab active" data-tab="dash">داشبورد</button><button class="btn tab" data-tab="trades">معاملات</button><button class="btn tab" data-tab="analytics">گزارش عملکرد</button><button class="btn tab" data-tab="settings">تنظیمات</button></nav>
 <section id="dash" class="view active"><div class="hero"><div class="eyebrow">TRADING PERFORMANCE / 01</div><h2>ژورنال معاملاتی حرفه‌ای</h2><p class="muted">عملکردت رو ثبت کن، بررسی کن و هوشمندانه‌تر پیشرفت کن.</p></div><div class="grid" id="stats"></div><div class="section"><h3>منحنی رشد حساب</h3></div><div class="chartbox" id="dashChart"></div></section>
-<section id="trades" class="view"><div class="section"><h3>دفتر معاملات</h3><button class="btn primary" id="new2">+ معامله جدید</button></div><div id="alltrades"></div></section><section id="analytics" class="view"><div class="hero"><div class="eyebrow">PERFORMANCE / 03</div><h2>گزارش عملکرد</h2><p class="muted">آمار بر اساس معاملاتی که ثبت کرده‌ای.</p></div><div class="grid" id="analyticsStats"></div><div class="section"><h3>منحنی سرمایه (Equity Curve)</h3></div><div class="chartbox" id="equityChart"></div><div class="section"><h3>مربی هوشمند DRAZON</h3><span class="eyebrow">OFFLINE AI ENGINE</span></div><div class="card"><p class="muted" style="font-size:12px;line-height:1.9">مربی تحلیلی DRAZON الگوهای سود و زیان، ریسک، ستاپ‌ها، سشن‌ها و رفتار معاملاتی را از داده‌های واقعی ژورنالت بررسی می‌کند؛ اطلاعاتت از دستگاه خارج نمی‌شود.</p><button class="btn primary" id="runInsights">اجرای تحلیل هوشمند</button><div id="insights" style="margin-top:12px"></div></div><div class="section"><h3>آزمایشگاه عملکرد</h3></div><div class="grid" id="advancedStats"></div><div class="section"><h3>عملکرد بر اساس ستاپ</h3></div><div id="setupBreakdown"></div><div class="section"><h3>عملکرد بر اساس سشن</h3></div><div id="sessionBreakdown"></div><div class="section"><h3>روان‌شناسی و انضباط</h3></div><div id="psychBreakdown"></div><div class="section"><h3>خلاصه عملکرد</h3></div><div class="card" id="summary"></div></section>
+<section id="trades" class="view"><div class="section"><h3>دفتر معاملات</h3><button class="btn primary" id="new2">+ معامله جدید</button></div><div id="alltrades"></div></section><section id="analytics" class="view"><div class="hero"><div class="eyebrow">PERFORMANCE / 03</div><h2>گزارش عملکرد</h2><p class="muted">آمار بر اساس معاملاتی که ثبت کرده‌ای.</p></div><div class="grid" id="analyticsStats"></div><div class="section"><h3>منحنی سرمایه (Equity Curve)</h3></div><div class="chartbox" id="equityChart"></div><div class="section"><h3>مربی هوشمند DRAZON</h3><span class="eyebrow">OFFLINE AI ENGINE</span></div><div class="card"><p class="muted" style="font-size:12px;line-height:1.9">مربی تحلیلی DRAZON الگوهای سود و زیان، ریسک، ستاپ‌ها، سشن‌ها و رفتار معاملاتی را از داده‌های واقعی ژورنالت بررسی می‌کند؛ اطلاعاتت از دستگاه خارج نمی‌شود.</p><button class="btn primary" id="runInsights">اجرای تحلیل هوشمند</button><div id="insights" style="margin-top:12px"></div></div><div class="section"><h3>گفت‌وگو با مربی DRAZON</h3><span class="eyebrow">PRIVATE • OFFLINE</span></div><div class="card coach-card"><p class="muted" style="font-size:12px;margin-top:0">سؤالت رو ساده و خودمونی بپرس؛ مربی با توجه به معاملات ثبت‌شده‌ات جواب می‌ده. گفت‌وگو فقط روی همین دستگاه انجام می‌شه.</p><div id="coachChat" class="coach-chat" role="log" aria-live="polite"><div class="coach-msg coach-bot">سلام! من مربی DRAZON هستم. می‌تونی درباره عملکردت، ضررها، ستاپ‌ها یا مدیریت ریسک ازم سؤال کنی.</div></div><div class="coach-prompts"><button type="button" class="btn coach-prompt">چرا ضرر می‌کنم؟</button><button type="button" class="btn coach-prompt">بهترین ستاپ من چیه؟</button><button type="button" class="btn coach-prompt">وضعیت مدیریت ریسکم چطوره؟</button></div><form id="coachForm" class="coach-compose"><input id="coachInput" maxlength="500" autocomplete="off" placeholder="مثلاً چرا معاملات نیویورکم ضعیفه؟" aria-label="پیام به مربی"><button class="btn primary" type="submit">ارسال</button></form><div class="coach-foot"><span>تحلیل بر اساس داده‌های ثبت‌شده؛ بدون ارسال اطلاعات به سرور</span><button type="button" id="coachClear" class="btn">پاک‌کردن گفتگو</button></div></div><div class="section"><h3>آزمایشگاه عملکرد</h3></div><div class="grid" id="advancedStats"></div><div class="section"><h3>عملکرد بر اساس ستاپ</h3></div><div id="setupBreakdown"></div><div class="section"><h3>عملکرد بر اساس سشن</h3></div><div id="sessionBreakdown"></div><div class="section"><h3>روان‌شناسی و انضباط</h3></div><div id="psychBreakdown"></div><div class="section"><h3>خلاصه عملکرد</h3></div><div class="card" id="summary"></div></section>
 <section id="settings" class="view">
 <div class="hero"><div class="eyebrow">PREFERENCES / 04</div><h2>تنظیمات</h2><p class="muted">شخصی‌سازی و مدیریت برنامه</p></div>
 <div class="settings-group">
@@ -199,6 +211,80 @@ let b=document.getElementById('runInsights');if(b)b.onclick=()=>{
 };
 }
 function openModal(){document.getElementById('modal').classList.add('open');document.querySelector('[name=date]').value=new Date().toISOString().slice(0,10)}function closeModal(){document.getElementById('modal').classList.remove('open')}function removeTrade(id){if(confirm('این معامله حذف شود؟')){trades=trades.filter(t=>t.id!==id);save();toast('معامله حذف شد')}}document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.bottom-tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===b.dataset.tab));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));window.scrollTo({top:0,behavior:'smooth'})});['new2','new3'].forEach(id=>document.getElementById(id).onclick=openModal);['close','cancel'].forEach(id=>document.getElementById(id).onclick=closeModal);document.getElementById('tradeForm').onsubmit=e=>{e.preventDefault();let t=Object.fromEntries(new FormData(e.target).entries());t.id=crypto.randomUUID();['lot','entry','exit','contract','costs'].forEach(k=>t[k]=Number(t[k]||0));trades.push(t);save();e.target.reset();closeModal();toast('معامله ذخیره شد')};document.getElementById('export').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(trades,null,2)],{type:'application/json'}));a.href=u;a.download='drazon-journal-backup.json';a.click();URL.revokeObjectURL(u)};document.getElementById('importFile').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x))throw 0;trades=x;save();toast('پشتیبان بازیابی شد')}catch{toast('فایل معتبر نیست')}e.target.value=''};document.getElementById('themeToggle').addEventListener('click',()=>applyTheme(document.body.dataset.theme==='dark'?'light':'dark'));
+
+function setupCoachChat(){
+ const form=document.getElementById('coachForm'),input=document.getElementById('coachInput'),chat=document.getElementById('coachChat');
+ if(!form||!input||!chat||form.dataset.ready==='1')return;
+ form.dataset.ready='1';
+ const history=[];
+ const add=(text,who='bot')=>{const el=document.createElement('div');el.className='coach-msg '+(who==='user'?'coach-user':'coach-bot');el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight};
+ const moneyFmt=n=>money(n);
+ const snapshot=()=>{
+  const a=trades.slice().sort((x,y)=>(x.date||'').localeCompare(y.date||'')),n=a.length;
+  const wins=a.filter(t=>pnl(t)>0),losses=a.filter(t=>pnl(t)<0),net=a.reduce((z,t)=>z+pnl(t),0);
+  const gw=wins.reduce((z,t)=>z+pnl(t),0),gl=Math.abs(losses.reduce((z,t)=>z+pnl(t),0));
+  const groups=k=>{const m={};a.forEach(t=>{const name=String(t[k]||'').trim();if(!name)return;(m[name]??={n:0,w:0,l:0,net:0}).n++;const p=pnl(t);m[name].net+=p;if(p>0)m[name].w++;if(p<0)m[name].l++});return Object.entries(m).map(([name,g])=>({name,...g,avg:g.net/g.n,rate:g.w/g.n*100})).sort((x,y)=>y.avg-x.avg)};
+  const emotions=groups('emotion'),sessions=groups('session'),setups=groups('setup'),discipline=groups('discipline');
+  let peak=0,equity=0,dd=0,lossRun=0,maxLossRun=0;
+  a.forEach(t=>{const p=pnl(t);equity+=p;peak=Math.max(peak,equity);dd=Math.max(dd,peak-equity);lossRun=p<0?lossRun+1:0;maxLossRun=Math.max(maxLossRun,lossRun)});
+  return {a,n,wins,losses,net,gw,gl,rate:n?wins.length/n*100:0,pf:gl?gw/gl:(gw?Infinity:0),avg:n?net/n:0,dd,maxLossRun,emotions,sessions,setups,discipline};
+ };
+ const respond=q=>{
+  const d=snapshot(),v=q.toLowerCase().replace(/[؟?!.,،]/g,' ').replace(/\s+/g,' ').trim();
+  const has=(...words)=>words.some(w=>v.includes(w));
+  if(!d.n)return 'هنوز معامله‌ای در ژورنالت ثبت نشده. اول چند معامله ثبت کن تا بتونم بر اساس عملکرد واقعی خودت تحلیل بدم. فعلاً هم می‌تونم مفاهیم معاملاتی رو توضیح بدم.';
+  if(has('سلام','درود','خوبی','چطوری'))return 'سلام! خوش اومدی. می‌تونیم عملکرد معاملاتت رو با هم بررسی کنیم. دوست داری از سود و ضرر شروع کنیم یا ستاپ‌ها و مدیریت ریسک؟';
+  if(has('خلاصه','وضعیت','عملکرد','چطورم','چطوره')){
+   return 'خلاصه وضعیتت بر اساس '+d.n+' معامله ثبت‌شده:\n• سود/زیان خالص: '+moneyFmt(d.net)+'\n• نرخ برد: '+d.rate.toFixed(1)+'٪\n• Profit Factor: '+(d.pf===Infinity?'∞':d.pf.toFixed(2))+'\n• میانگین نتیجه هر معامله: '+moneyFmt(d.avg)+'\n• بیشترین افت تجمعی: '+moneyFmt(d.dd)+'\n'+(d.n<20?'نمونه هنوز کوچیکه؛ فعلاً نتیجه‌گیری قطعی نکن.':'این آمار برای دیدن الگوهای اولیه مفیده، اما تضمین‌کننده تکرار نتیجه نیست.')+'\nکدوم بخش رو دقیق‌تر بررسی کنیم؟';
+  }
+  if(has('ضرر','باخت','زیان','منفی')){
+   const latest=d.a.slice(-10),recentLoss=latest.filter(t=>pnl(t)<0),lossNet=recentLoss.reduce((z,t)=>z+pnl(t),0);
+   const emo=d.emotions.filter(g=>['ترس','طمع','عجله','انتقام از بازار'].includes(g.name));
+   const broken=d.discipline.find(g=>g.name.includes('خیر'));
+   let msg='در کل '+d.losses.length+' معامله زیان‌ده داری و مجموع زیان ناخالصت '+moneyFmt(d.gl)+' است.';
+   msg+=' در ۱۰ معامله آخر، '+recentLoss.length+' معامله منفی با نتیجه '+moneyFmt(lossNet)+' ثبت شده.';
+   if(emo.length)msg+=' در داده‌های احساسی، این موارد ثبت شده: '+emo.map(x=>x.name+' ('+x.n+' معامله، '+moneyFmt(x.net)+')').join('، ')+'.';
+   if(broken)msg+=' همچنین '+broken.n+' معامله خارج از پلن ثبت شده.';
+   msg+=' این داده‌ها علت قطعی ضرر را ثابت نمی‌کنند؛ اما برای پیدا کردن علت، باید ستاپ، سشن و وضعیت ذهنی معاملات منفی را کنار هم مقایسه کنیم. بیشتر ضررهات بعد از ورود عجولانه بوده یا با وجود رعایت پلن؟';
+   return msg;
+  }
+  if(has('بهترین ستاپ','ستاپ','setup')){
+   if(!d.setups.length)return 'هنوز نام ستاپ‌ها رو در معاملات ثبت نکردی. موقع ثبت معامله، فیلد «ستاپ معاملاتی» رو انتخاب کن تا بتونم مقایسه کنم.';
+   const g=d.setups[0],w=d.setups[d.setups.length-1];
+   return 'بر اساس میانگین سود/زیان، بهترین نتیجه فعلی مربوط به «'+g.name+'» است: '+g.n+' معامله، نرخ برد '+g.rate.toFixed(1)+'٪ و میانگین '+moneyFmt(g.avg)+' برای هر معامله. ضعیف‌ترین میانگین فعلی مربوط به «'+w.name+'» است. اگر تعداد نمونه‌ها کم باشه این رتبه‌بندی قابل اتکا نیست؛ بهتره برای هر ستاپ حداقل ۱۰ تا ۲۰ نمونه هم‌شرایط جمع کنی. دوست داری ستاپ برتر رو از نظر تعداد برد و باخت هم مقایسه کنیم؟';
+  }
+  if(has('سشن','ساعت','زمان','نیویورک','لندن','آسیا')){
+   if(!d.sessions.length)return 'برای مقایسه ساعت‌های معاملاتی، هنگام ثبت معامله سشن آسیا، لندن یا نیویورک رو انتخاب کن.';
+   const g=d.sessions[0],w=d.sessions[d.sessions.length-1];
+   return 'در داده‌های فعلی، بهترین میانگین مربوط به سشن «'+g.name+'» با '+g.n+' معامله و میانگین '+moneyFmt(g.avg)+' است. پایین‌ترین میانگین برای «'+w.name+'» ثبت شده. این فقط توصیف داده‌های قبلیه و به‌تنهایی دلیل کافی برای تغییر ساعت معامله نیست. در کدوم سشن احساس می‌کنی تمرکزت کمتره؟';
+  }
+  if(has('ریسک','حد ضرر','استاپ','drawdown','افت سرمایه','مدیریت سرمایه')){
+   const noSL=d.a.filter(t=>!(Number.isFinite(+t.sl)&&+t.sl>0)).length;
+   return 'از '+d.n+' معامله، برای '+noSL+' معامله حد ضرر ثبت نشده. بیشترین افت تجمعی ثبت‌شده '+moneyFmt(d.dd)+' و طولانی‌ترین زنجیره ضرر '+d.maxLossRun+' معامله بوده. برای ارزیابی دقیق ریسک، مقدار ریسک دلاری یا درصدی حساب در هر معامله هم لازمه؛ این اطلاعات فعلاً در ژورنال به شکل مستقیم ثبت نمی‌شه. قبل از ورود، حد ضرر و سقف زیان روزانه رو مشخص کن. آیا معمولاً ریسک هر معامله‌ات ثابته؟';
+  }
+  if(has('روانی','احساس','ترس','طمع','عجله','انتقام','انضباط','پلن')){
+   if(!d.emotions.length&&!d.discipline.length)return 'هنوز اطلاعات احساسات و رعایت پلن در معاملاتت ثبت نشده. در فرم معامله این دو مورد رو انتخاب کن تا بتونم ارتباطشون با نتیجه رو بررسی کنم.';
+   const e=d.emotions.slice(0,3).map(g=>g.name+': '+g.n+' معامله، '+moneyFmt(g.net)).join('؛ ');
+   const p=d.discipline.map(g=>g.name+': '+g.n+' معامله').join('؛ ');
+   return 'بررسی رفتاری ژورنالت:\n'+(e?'احساسات: '+e+'\n':'')+(p?'رعایت پلن: '+p:'')+'\nاین آمار همبستگی رو نشون می‌ده، نه علت و معلول. در معامله بعدی فقط احساس قبل از ورود و اینکه طبق پلن عمل کردی یا نه رو دقیق ثبت کن. کدوم حالت بیشتر برات تکرار می‌شه؟';
+  }
+  if(has('میانگین','نرخ برد','وین ریت','profit factor','pf','سود خالص')){
+   return 'نرخ بردت '+d.rate.toFixed(1)+'٪، Profit Factor '+(d.pf===Infinity?'∞':d.pf.toFixed(2))+' و نتیجه خالص '+moneyFmt(d.net)+' است. نرخ برد به‌تنهایی کافی نیست؛ اندازه میانگین برد و باخت هم مهمه. می‌خوای تفاوت نرخ برد و Profit Factor رو ساده توضیح بدم؟';
+  }
+  if(has('سلامت','کمک','چی بلدی','چه کار')){
+   return 'می‌تونم آمار ژورنالت رو خلاصه کنم، ضررها و بردها رو مقایسه کنم، ستاپ‌ها و سشن‌ها رو بررسی کنم و درباره مدیریت ریسک و روان‌شناسی معامله توضیح بدم. سؤال رو هر جور راحتی بپرس.';
+  }
+  const last=history.slice(-4).map(x=>x.q+' '+x.a).join(' ');
+  if(has('چرا','چطور','بیشتر','ادامه','منظورت','توضیح'))return 'برای اینکه دقیق‌تر جواب بدم، منظورت کدوم بخشه: نتیجه معاملات، ستاپ ورود، زمان معامله یا مدیریت ریسک؟ می‌تونی اسم نماد یا تاریخ معامله رو هم بگی.';
+  return 'متوجه منظورت شدم، اما برای پاسخ دقیق‌تر باید بدونم سؤال درباره کدوم بخشه. منظورت تحلیل معاملات ثبت‌شده‌ته یا می‌خوای یک مفهوم معاملاتی رو توضیح بدم؟ مثلاً «چرا ضرر کردم؟»، «بهترین سشنم کدومه؟» یا «Profit Factor یعنی چی؟»';
+ };
+ const send=raw=>{const q=String(raw||'').trim();if(!q)return;add(q,'user');input.value='';const a=respond(q);history.push({q,a});add(a,'bot')};
+ form.addEventListener('submit',e=>{e.preventDefault();send(input.value)});
+ chat.closest('.coach-card').querySelectorAll('.coach-prompt').forEach(b=>b.addEventListener('click',()=>send(b.textContent)));
+ document.getElementById('coachClear')?.addEventListener('click',()=>{history.length=0;chat.innerHTML='';add('گفت‌وگو پاک شد. هر سؤالی داری بپرس؛ من آماده‌ام.');});
+}
+
+setupCoachChat();
 window.removeTrade=removeTrade;render();window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('install').hidden=false});document.getElementById('install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}else toast('از منوی مرورگر گزینه Install app را انتخاب کن')};
 const LICENSE_API='https://zxgxjtnaxaojkvsojbay.supabase.co/functions/v1/journal-license-activate';
 const LICENSE_KEY='drazon_journal_license_v1';
