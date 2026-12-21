@@ -1,5 +1,5 @@
-const CACHE='drazon-journal-v38';
-const CORE_ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg'];
+const CACHE='drazon-journal-v39';
+const CORE_ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./drazon-emblem.svg'];
 const OPTIONAL_ASSETS=['https://cdn.jsdelivr.net/gh/rastikerdar/sahel-font@v3.4.0/dist/Sahel.woff2','https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
