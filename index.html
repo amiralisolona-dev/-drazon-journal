@@ -367,7 +367,7 @@ function setupCoachChat(){
   }catch(error){
    console.warn('DRAZON AI online request failed',error);
    answer=respond(q);
-   if(error?.message==='rate_limit')answer='سقف استفاده ساعتی از مربی آنلاین فعلاً پر شده. برای جلوگیری از پاسخ اشتباه، این پاسخ از حالت آفلاین برنامه ارائه می‌شه. کمی بعد دوباره امتحان کن.'+(answer? '\\n\\n'+answer:'');
+   if(error?.message==='rate_limit')answer='سقف استفاده ساعتی از مربی آنلاین فعلاً پر شده. برای جلوگیری از پاسخ اشتباه، این پاسخ از حالت آفلاین برنامه ارائه می‌شه. کمی بعد دوباره امتحان کن.'+(answer? '\n\n'+answer:'');
   }
   history.push({q,a:answer});add(answer,'bot');
   if(status)status.textContent=online?'متصل به مربی هوشمند آنلاین DRAZON':'حالت آفلاین فعال است؛ ممکن است پاسخ‌ها محدودتر باشند.';
