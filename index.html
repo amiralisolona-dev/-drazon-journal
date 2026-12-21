@@ -252,6 +252,7 @@ function openModal(){document.getElementById('modal').classList.add('open');docu
 
 function setupCoachChat(){
  const form=document.getElementById('coachForm'),input=document.getElementById('coachInput'),chat=document.getElementById('coachChat');
+ const statusEl=document.getElementById('coachConnectionStatus');
  if(!form||!input||!chat||form.dataset.ready==='1')return;
  form.dataset.ready='1';
  const history=[];
@@ -388,7 +389,7 @@ function setupCoachChat(){
    if(Array.isArray(local)&&local.length){
     chat.innerHTML='';
     local.slice(-100).forEach(item=>{if(item&&typeof item.q==='string'&&typeof item.a==='string'){history.push({q:item.q,a:item.a});add(item.q,'user');add(item.a,'bot')}});
-    if(status)status.textContent='گفت‌وگو از حافظه همین دستگاه بازیابی شد';
+    if(statusEl)statusEl.textContent='گفت‌وگو از حافظه همین دستگاه بازیابی شد';
     return;
    }
    const saved=JSON.parse(localStorage.getItem('drazon_journal_license_v1')||'null');
@@ -403,7 +404,7 @@ function setupCoachChat(){
     chat.innerHTML='';
     for(let i=0;i<data.history.length;i+=2){const u=data.history[i],v=data.history[i+1];if(u?.role==='user'&&v?.role==='assistant'&&typeof u.content==='string'&&typeof v.content==='string'){history.push({q:u.content,a:v.content});add(u.content,'user');add(v.content,'bot')}}
     persistHistory();
-    if(status)status.textContent='گفت‌وگوی قبلی به حافظه همین دستگاه منتقل شد';
+    if(statusEl)statusEl.textContent='گفت‌وگوی قبلی به حافظه همین دستگاه منتقل شد';
    }
   }catch(error){console.warn('Local coach history restore unavailable',error)}
  };
