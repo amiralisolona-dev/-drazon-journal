@@ -238,6 +238,38 @@ const UI_TRANSLATIONS={
 'ارتباط با سرور برقرار نشد. اتصال اینترنت را بررسی کن.':'Could not reach the server. Check your internet connection.',
 'پشتیبان بازیابی شد':'Backup restored','فایل معتبر نیست یا بازیابی اطلاعات ناموفق بود':'Invalid file or restore failed',
 'جمله‌ات ذخیره شد 💙':'Your note has been saved 💙'
+
+,'آمار بر اساس معاملاتی که ثبت کرده‌ای.':'Statistics based on your recorded trades.'
+,'منحنی سرمایه (Equity Curve)':'Equity Curve'
+,'مربی هوشمند DRAZON':'DRAZON Smart Coach'
+,'مربی هوشمند DRAZON با کمک هوش مصنوعی آنلاین به پرسش‌هایت پاسخ می‌دهد و برای تحلیل، فقط خلاصه‌ای از آمار ژورنالت را به‌صورت امن ارسال می‌کند.':'DRAZON Smart Coach answers your questions using online AI. Only a summary of your journal statistics is securely sent for analysis.'
+,'اجرای تحلیل هوشمند':'Run Smart Analysis'
+,'آماده اتصال به مربی هوشمند آنلاین':'Ready to connect to the online smart coach'
+,'خانه':'Home','ثبت':'Add','گزارش':'Reports'
+,'برای استفاده از ژورنال، کد اشتراک معتبر را وارد کن. هر اشتراک حداکثر روی دو دستگاه فعال می‌شود.':'Enter a valid subscription code to use the journal. Each subscription can be active on up to two devices.'
+,'کد اشتراک':'Subscription code','فعال‌سازی و ورود':'Activate & Sign In','برای ورود، اشتراک باید تأیید شود.':'Your subscription must be verified to sign in.'
+,'ثبت معامله جدید':'Add New Trade','نماد معاملاتی':'Trading Symbol','جهت معامله':'Trade Direction'
+,'خرید (Buy)':'Buy','فروش (Sell)':'Sell','تاریخ':'Date','حجم (Lot)':'Volume (Lots)'
+,'قیمت ورود':'Entry Price','قیمت خروج':'Exit Price','اندازه قرارداد':'Contract Size'
+,'حد ضرر (SL)':'Stop Loss (SL)','حد سود (TP)':'Take Profit (TP)'
+,'سشن معاملاتی':'Trading Session','انتخاب نشده':'Not selected','آسیا':'Asia','لندن':'London','نیویورک':'New York'
+,'همپوشانی لندن/نیویورک':'London/New York Overlap','ستاپ معاملاتی':'Trading Setup','ترکیبی':'Mixed','سایر':'Other'
+,'وضعیت ذهنی':'Mindset','آرام و متمرکز':'Calm and focused','ترس':'Fear','طمع':'Greed','عجله':'Impatience'
+,'انتقام از بازار':'Revenge Trading','رعایت پلن معاملاتی':'Trading Plan Followed','بله، کامل':'Yes, fully'
+,'تا حدودی':'Partially','خیر، خارج از پلن':'No, against the plan','کمیسیون و هزینه‌ها ($)':'Commission & Costs ($)'
+,'تصویر معامله (اختیاری — فقط یک عکس)':'Trade Image (Optional — one image only)'
+,'برای هر معامله فقط یک تصویر انتخاب کن. حداکثر حجم فایل: ۱۲ مگابایت.':'Choose only one image per trade. Maximum file size: 12 MB.'
+,'یادداشت معامله':'Trade Notes','ذخیره معامله':'Save Trade','انصراف':'Cancel'
+,'محاسبه سود/زیان بر اساس اندازه قرارداد واردشده انجام می‌شود؛ اندازه قرارداد نماد را با بروکرت تطبیق بده.':'P&L is calculated using the contract size you enter. Make sure it matches your broker’s symbol specifications.'
+,'تصویر معامله':'Trade Image','نماد':'Symbol','جهت':'Direction','قیمت':'Price'
+,'معاملات ثبت‌شده':'Recorded Trades','بدون معامله':'No trades yet','جزئیات':'Details'
+,'در حال بارگذاری...':'Loading...','در حال ذخیره...':'Saving...','ثبت شد':'Saved'
+,'معامله با موفقیت ذخیره شد':'Trade saved successfully','تغییرات ذخیره شد':'Changes saved'
+,'معامله حذف شد':'Trade deleted','آیا از حذف این معامله مطمئنی؟':'Are you sure you want to delete this trade?'
+,'معامله‌ای ثبت نشده است.':'No trades have been recorded yet.'
+,'سود و زیان':'Profit & Loss','نرخ موفقیت':'Win Rate','میانگین':'Average'
+,'فایل انتخاب‌شده':'Selected file','پاک کردن':'Clear','بله':'Yes','خیر':'No'
+
 };
 const UI_REVERSE=Object.fromEntries(Object.entries(UI_TRANSLATIONS).map(([fa,en])=>[en,fa]));
 function translateNodeText(node,lang){
@@ -270,7 +302,7 @@ const languageObserver=new MutationObserver(records=>{
    if(n.nodeType===Node.TEXT_NODE)translateNodeText(n,lang);
    else if(n.nodeType===Node.ELEMENT_NODE&&!['SCRIPT','STYLE'].includes(n.tagName)){
     const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while((t=w.nextNode()))translateNodeText(t,lang);
-    ['placeholder','aria-label','title'].forEach(attr=>{if(n.hasAttribute?.(attr)){const v=n.getAttribute(attr),d=lang==='en'?UI_TRANSLATIONS:UI_REVERSE;if(d[v])n.setAttribute(attr,d[v])}});
+    const attrTargets=[n,...(n.querySelectorAll?.('[placeholder],[aria-label],[title]')||[])];attrTargets.forEach(el=>['placeholder','aria-label','title'].forEach(attr=>{if(el.hasAttribute?.(attr)){const v=el.getAttribute(attr),d=lang==='en'?UI_TRANSLATIONS:UI_REVERSE;if(d[v])el.setAttribute(attr,d[v])}}));
    }
   });
  }
