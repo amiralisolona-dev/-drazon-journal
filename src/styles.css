@@ -40,3 +40,20 @@ body{background:var(--background);color:var(--foreground)}
 .mobile-app-shell .stat-card>strong{color:#242a30}
 @media(min-width:801px){.mobile-app-shell .content{padding:32px 34px 40px}.bottom-nav{max-width:620px;left:50%;right:auto;transform:translateX(-50%);border:1px solid #e8eaee;border-bottom:0;border-radius:18px 18px 0 0}.mobile-app-shell .main-area{padding-bottom:90px}}
 @media(max-width:600px){.mobile-app-shell .content{padding:19px 14px 28px}.mobile-app-shell .topbar{height:56px;padding-inline:16px}.bottom-nav{min-height:68px}.bottom-nav-item{font-size:9px}.bottom-nav-add>span{width:52px;height:52px}.mobile-app-shell .main-area{padding-bottom:calc(76px + env(safe-area-inset-bottom))}}
+
+/* Official brand mark and working theme switch */
+.mobile-app-shell .topbar-start{gap:10px}
+.mobile-app-shell .topbar-logo{width:38px;height:38px;object-fit:contain;border-radius:9px;flex:none;background:#050607}
+:root[data-theme="dark"]{color-scheme:dark;--background:#111418;--foreground:#eef1f4;--card:#1b2026;--sidebar:#171c22;--secondary:#252c34;--accent:#303943;--primary:#f28c28;--primary-foreground:#fff;--muted-foreground:#a0a9b3;--border:#343d47;--positive:#35bd7b;--negative:#ef6868;--gold-tint:#30251b;--overlay:rgba(0,0,0,.62)}
+:root[data-theme="light"]{color-scheme:light;--background:#f7f8fa;--foreground:#20252b;--card:#fff;--sidebar:#fff;--secondary:#f0f2f4;--accent:#fff1e4;--primary:#f28c28;--primary-foreground:#fff;--muted-foreground:#77808a;--border:#e7e9ed;--positive:#20a464;--negative:#dc5555;--gold-tint:#fff3e6;--overlay:rgba(20,25,30,.14)}
+.mobile-app-shell .topbar{background:color-mix(in srgb,var(--background) 94%,transparent);border-color:var(--border)}
+.mobile-app-shell .topbar-start strong{color:var(--foreground)}
+.bottom-nav{background:color-mix(in srgb,var(--card) 97%,transparent);border-color:var(--border);box-shadow:0 -5px 24px var(--overlay)}
+.bottom-nav-item{color:var(--muted-foreground)}
+.bottom-nav-item.active{color:var(--primary)}
+.bottom-nav-add{color:var(--primary)}
+.bottom-nav-add>span{border-color:var(--card)}
+.mobile-app-shell .coach-card{background:linear-gradient(145deg,var(--gold-tint),var(--card))}
+.mobile-app-shell .discipline{background:var(--gold-tint)}
+.mobile-app-shell .welcome-strip{background:linear-gradient(100deg,var(--card),var(--gold-tint))}
+.mobile-app-shell .stat-card>strong{color:var(--foreground)}
