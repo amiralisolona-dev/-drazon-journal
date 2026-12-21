@@ -652,13 +652,16 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
 (()=>{let splashFinished=false;const finishSplash=()=>{if(splashFinished)return;splashFinished=true;const splash=document.getElementById('startupSplash');if(splash){splash.classList.add('is-hidden');setTimeout(()=>{splash.remove();window.dispatchEvent(new Event('drazon:splash-hidden'))},520)}else window.dispatchEvent(new Event('drazon:splash-hidden'))};if(localStorage.getItem('drazon_journal_intro_seen_v1')==='1')finishSplash();else setTimeout(finishSplash,6000);})();
 </script>
 <script>
-/* Independent license-entry recovery path: works even if the main UI initializer fails. */
+/* Independent license-entry recovery path: force the license dialog above all startup layers. */
 (function(){
+ const splash=document.getElementById('startupSplash');if(splash)splash.remove();
  const gate=document.getElementById('licenseGate');
  const input=document.getElementById('gateLicenseCode');
  const button=document.getElementById('gateActivateLicense');
  const status=document.getElementById('gateLicenseStatus');
  if(!gate||!input||!button)return;
+ gate.hidden=false;gate.style.setProperty('display','flex','important');gate.style.setProperty('position','fixed','important');gate.style.setProperty('inset','0','important');gate.style.setProperty('z-index','2147483647','important');gate.style.setProperty('pointer-events','auto','important');
+ [input,button].forEach(el=>{el.style.setProperty('pointer-events','auto','important');el.style.setProperty('touch-action','manipulation','important')});
  const say=(m,ok)=>{if(status){status.textContent=m;status.style.color=ok?'#16865b':'#b7791f'}};
  const device=()=>{let id='';try{id=localStorage.getItem('drazon_journal_device_v1')||'';if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random())+(crypto.randomUUID?crypto.randomUUID():'');localStorage.setItem('drazon_journal_device_v1',id)}}catch(e){id='web-'+Date.now()}return id};
  let busy=false;
