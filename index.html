@@ -587,9 +587,13 @@ function setupDailyWelcome(){
  next?.addEventListener('click',()=>{if(current<notes.length-1){current++;renderNote()}});
  document.getElementById('deleteDailyNote')?.addEventListener('click',()=>{if(!notes.length)return;const removed=notes.splice(current,1);persist();current=Math.min(current,notes.length-1);renderNote();toast('جمله حذف شد')});
 }
-setupDailyWelcome();
-setupCoachChat();
-window.removeTrade=removeTrade;render();window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('install').hidden=false});document.getElementById('install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}else toast('از منوی مرورگر گزینه Install app را انتخاب کن')};
+/* Isolate startup modules: a failure in optional widgets must not stop the journal UI. */
+window.removeTrade=removeTrade;
+try{setupDailyWelcome()}catch(error){console.error('Daily welcome init failed',error)}
+try{setupCoachChat()}catch(error){console.error('Coach init failed',error)}
+try{render()}catch(error){console.error('Journal render failed',error);const dash=document.getElementById('dash');if(dash){dash.classList.add('active');dash.insertAdjacentHTML('afterbegin','<div class="card" style="margin:16px;color:#b45309">بخشی از داشبورد با خطا روبه‌رو شد؛ بخش معاملات و تنظیمات را می‌توانی از منو باز کنی.</div>')}}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;const installButton=document.getElementById('install');if(installButton)installButton.hidden=false});
+const installButton=document.getElementById('install');if(installButton)installButton.onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}else toast('از منوی مرورگر گزینه Install app را انتخاب کن')};
 const LICENSE_API='https://zxgxjtnaxaojkvsojbay.supabase.co/functions/v1/journal-license-activate';
 const LICENSE_KEY='drazon_journal_license_v1';
 const DEVICE_KEY='drazon_journal_device_v1';
