@@ -102,11 +102,9 @@ body[data-theme="dark"] .settings-group{background:var(--surface);border-color:v
 
 /* Animated DRAZON startup screen */
 #startupSplash{position:fixed;inset:0;z-index:40;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#1d3760 0%,#101f38 42%,#091323 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .48s ease,visibility .48s ease}
-/* Emergency bypass: prevent a broken startup animation from blocking the journal. */
-#startupSplash{display:none!important}
 #startupSplash::before,#startupSplash::after{content:"";position:absolute;width: min(78vw,360px);aspect-ratio:1;border:1px solid rgba(126,171,255,.13);border-radius:50%;animation:splashOrbit 12s linear infinite}
 #startupSplash::after{width:min(104vw,470px);border-color:rgba(255,157,61,.10);animation-duration:19s;animation-direction:reverse}
-#startupSplash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}#startupSplash{animation:splashCssFailSafe .5s ease 9s forwards}@keyframes splashCssFailSafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+#startupSplash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
 .splash-content{position:relative;z-index:1;display:flex;align-items:center;flex-direction:column;text-align:center;padding:24px}
 .splash-emblem{position:relative;width:126px;height:126px;display:grid;place-items:center;margin-bottom:25px;border-radius:0;background:transparent;box-shadow:none;animation:splashRise .85s cubic-bezier(.16,1,.3,1) both}.splash-emblem img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(34,112,255,.28))}
 .splash-emblem::before{content:"";position:absolute;inset:-9px;border:1px solid rgba(255,255,255,.28);border-radius:35px;transform:rotate(45deg);animation:splashFrame 1.1s cubic-bezier(.16,1,.3,1) both}
@@ -138,13 +136,7 @@ body[data-theme="dark"] .welcome-card h2{ text-shadow:none!important }
 .welcome-cursor{box-shadow:0 0 2px rgba(72,150,190,.18)!important}
 .daily-note-delete-wrap{display:flex;justify-content:center;margin-top:12px}
 .daily-note-delete-wrap #deleteDailyNote{width:auto;min-height:30px;padding:4px 12px;font-size:10px;line-height:1.4;color:#df4754;border-color:#f0c4c8;box-shadow:none}
-
-/* Mobile touch recovery: keep the license form above every app layer. */
-#startupSplash{display:none!important;visibility:hidden!important;pointer-events:none!important}
-#licenseGate:not([hidden]){display:flex!important;position:fixed!important;inset:0!important;z-index:2147483647!important;pointer-events:auto!important;touch-action:pan-y!important}
-#licenseGate:not([hidden]) input,#licenseGate:not([hidden]) button,#licenseGate:not([hidden]) .card{position:relative;z-index:2147483647!important;pointer-events:auto!important;touch-action:manipulation!important}
-</style><!-- deployment refresh 2026-12-21 -->
-</head><body><div id="startupSplash" role="status" aria-label="در حال آماده‌سازی DRAZON JOURNAL"><div class="splash-content"><div class="splash-emblem" aria-hidden="true"><img src="./drazon-emblem.svg" alt=""></div><div class="splash-name">DRAZON JOURNAL</div><div class="splash-tagline">TRADE SMART. STAY AHEAD.</div><div class="splash-loader" aria-hidden="true"><span></span></div></div></div><main><header class="head"><div class="brand"><div class="logo"><img src="./drazon-emblem.svg" alt="DRAZON"></div><div><h1>DRAZON JOURNAL</h1><small>TRADE SMART. STAY AHEAD.</small></div></div><a class="support-link" href="https://t.me/DRAZON_Support1" target="_blank" rel="noopener noreferrer" aria-label="ورود به پشتیبانی تلگرام" title="پشتیبانی تلگرام"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7.5c-8.3 0-15 6.1-15 13.7 0 4.1 2 7.8 5.2 10.3l-.9 7 7-3.6c1.2.3 2.4.4 3.7.4 8.3 0 15-6.1 15-13.7S32.3 7.5 24 7.5Z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><path d="M16 23v-2a8 8 0 0 1 16 0v2M16 22h3v7h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Zm16 0h-3v7h3a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2Zm0 7c-.8 3-3.3 4.5-6.5 4.5H24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><button class="btn" id="install" hidden>نصب برنامه</button></header><nav class="tabs"><button class="btn tab active" data-tab="dash">داشبورد</button><button class="btn tab" data-tab="trades">معاملات</button><button class="btn tab" data-tab="analytics">گزارش عملکرد</button><button class="btn tab" data-tab="settings">تنظیمات</button></nav>
+</style></head><body><div id="startupSplash" role="status" aria-label="در حال آماده‌سازی DRAZON JOURNAL"><div class="splash-content"><div class="splash-emblem" aria-hidden="true"><img src="./drazon-emblem.svg" alt=""></div><div class="splash-name">DRAZON JOURNAL</div><div class="splash-tagline">TRADE SMART. STAY AHEAD.</div><div class="splash-loader" aria-hidden="true"><span></span></div></div></div><main><header class="head"><div class="brand"><div class="logo"><img src="./drazon-emblem.svg" alt="DRAZON"></div><div><h1>DRAZON JOURNAL</h1><small>TRADE SMART. STAY AHEAD.</small></div></div><a class="support-link" href="https://t.me/DRAZON_Support1" target="_blank" rel="noopener noreferrer" aria-label="ورود به پشتیبانی تلگرام" title="پشتیبانی تلگرام"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7.5c-8.3 0-15 6.1-15 13.7 0 4.1 2 7.8 5.2 10.3l-.9 7 7-3.6c1.2.3 2.4.4 3.7.4 8.3 0 15-6.1 15-13.7S32.3 7.5 24 7.5Z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><path d="M16 23v-2a8 8 0 0 1 16 0v2M16 22h3v7h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Zm16 0h-3v7h3a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2Zm0 7c-.8 3-3.3 4.5-6.5 4.5H24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><button class="btn" id="install" hidden>نصب برنامه</button></header><nav class="tabs"><button class="btn tab active" data-tab="dash">داشبورد</button><button class="btn tab" data-tab="trades">معاملات</button><button class="btn tab" data-tab="analytics">گزارش عملکرد</button><button class="btn tab" data-tab="settings">تنظیمات</button></nav>
 <section id="dash" class="view active"><div class="welcome-card"><div class="welcome-mark">✦ DRAZON JOURNAL</div><h2 id="welcomeMessage" aria-live="polite"></h2><span class="welcome-cursor" id="welcomeCursor" aria-hidden="true"></span><div class="welcome-prompt"><h3>می‌خوای امروز یک جمله به خودت تقدیم کنی؟</h3><p>جمله امروزت رو این پایین ثبت کن تا بعدها برگردی و بخونیش؛ شاید با خوندنش دوباره خاطرات و حس‌وحال امروزت برات زنده بشه.</p><textarea id="dailyNoteInput" maxlength="500" rows="3" placeholder="جمله امروزت رو اینجا بنویس..."></textarea><button type="button" class="btn primary" id="saveDailyNote">ذخیره جمله من</button><div id="dailyNoteSaved" class="daily-note-saved" hidden><div class="daily-note-label">جمله‌ای که برای خودت ثبت کردی</div><p id="dailyNoteText"></p><span id="dailyNoteDate"></span><div class="daily-note-navigation"><button type="button" class="btn" id="dailyNotePrev" aria-label="جمله قدیمی‌تر">← قبلی</button><span id="dailyNoteCount"></span><button type="button" class="btn" id="dailyNoteNext" aria-label="جمله جدیدتر">بعدی →</button></div><div class="daily-note-delete-wrap"><button type="button" class="btn" id="deleteDailyNote" aria-label="حذف جمله نمایش‌داده‌شده">حذف این جمله</button></div></div></div></div></section>
 <section id="trades" class="view"><div class="section"><h3>دفتر معاملات</h3><button class="btn primary" id="new2">+ معامله جدید</button></div><div id="alltrades"></div></section><section id="analytics" class="view"><div class="hero"><div class="eyebrow">PERFORMANCE / 03</div><h2>گزارش عملکرد</h2><p class="muted">آمار بر اساس معاملاتی که ثبت کرده‌ای.</p></div><div class="grid" id="analyticsStats"></div><div class="section"><h3>منحنی سرمایه (Equity Curve)</h3></div><div class="chartbox" id="equityChart"></div><div class="section"><h3>مربی هوشمند DRAZON</h3><span class="eyebrow">ONLINE AI COACH</span></div><div class="card"><p class="muted" style="font-size:12px;line-height:1.9">مربی هوشمند DRAZON با کمک هوش مصنوعی آنلاین به پرسش‌هایت پاسخ می‌دهد و برای تحلیل، فقط خلاصه‌ای از آمار ژورنالت را به‌صورت امن ارسال می‌کند.</p><button class="btn primary" id="runInsights">اجرای تحلیل هوشمند</button><div id="insights" style="margin-top:12px"></div></div><div class="section coach-title"><h3>گفت‌وگو با مربی هوشمند درازون</h3><span class="coach-warning">توجه: گفت‌وگوی شما با ربات DRAZON در نسخه پشتیبان ذخیره نمی‌شود.</span></div><div class="card coach-card"><div class="coach-chat-wrap"><div id="coachChat" class="coach-chat" role="log" aria-live="polite"><div class="coach-msg coach-bot">سلام! من مربی DRAZON هستم. هر سؤالی درباره ترید داری، همین‌جا بپرس.</div></div><button id="coachJump" class="coach-jump" type="button" aria-label="رفتن به آخرین پیام" title="رفتن به آخرین پیام">↓</button></div><form id="coachForm" class="coach-compose"><input id="coachInput" maxlength="4000" autocomplete="off" placeholder="هر چیزی درباره ترید می‌خوای بپرس..." aria-label="پیام آزاد به مربی"><button class="btn primary" type="submit">ارسال</button></form><div class="coach-foot"><span id="coachConnectionStatus">آماده اتصال به مربی هوشمند آنلاین</span><button type="button" id="coachClear" class="btn">پاک‌کردن گفتگو</button></div></div><div class="section"><h3>آزمایشگاه عملکرد</h3></div><div class="grid" id="advancedStats"></div><div class="section"><h3>عملکرد بر اساس ستاپ</h3></div><div id="setupBreakdown"></div><div class="section"><h3>عملکرد بر اساس سشن</h3></div><div id="sessionBreakdown"></div><div class="section"><h3>روان‌شناسی و انضباط</h3></div><div id="psychBreakdown"></div><div class="section"><h3>خلاصه عملکرد</h3></div><div class="card" id="summary"></div></section>
 <section id="settings" class="view">
@@ -178,21 +170,11 @@ body[data-theme="dark"] .welcome-card h2{ text-shadow:none!important }
     <div class="eyebrow">DRAZON JOURNAL / LICENSE</div>
     <h2 id="licenseGateTitle" style="margin:10px 0">فعال‌سازی اشتراک</h2>
     <p class="muted" style="font-size:13px;line-height:2">برای استفاده از ژورنال، کد اشتراک معتبر را وارد کن. هر اشتراک حداکثر روی دو دستگاه فعال می‌شود.</p>
-    <div class="field"><label for="gateLicenseCode">کد اشتراک</label><input id="gateLicenseCode" autocomplete="off" placeholder="کد اشتراک را وارد کن" onkeydown="if(event.key===\'Enter\'){event.preventDefault();activateLicense()}"></div>
-    <button type="button" class="btn primary" id="gateActivateLicense" onclick="activateLicense()" style="width:100%;margin-top:14px">فعال‌سازی و ورود</button>
+    <div class="field"><label for="gateLicenseCode">کد اشتراک</label><input id="gateLicenseCode" autocomplete="off" placeholder="کد اشتراک را وارد کن"></div>
+    <button class="btn primary" id="gateActivateLicense" style="width:100%;margin-top:14px">فعال‌سازی و ورود</button>
     <div id="gateLicenseStatus" class="muted" style="font-size:12px;line-height:1.9;margin-top:12px">برای ورود، اشتراک باید تأیید شود.</div>
   </div>
 </div>\n<div class="modal" id="modal"><div class="modalbox"><div class="modalhead"><h3>ثبت معامله جدید</h3><button class="btn" id="close">✕</button></div><form id="tradeForm"><div class="formgrid"><div class="field"><label>نماد معاملاتی</label><input name="symbol" required placeholder="مثلاً XAUUSD"></div><div class="field"><label>جهت معامله</label><select name="side"><option value="buy">خرید (Buy)</option><option value="sell">فروش (Sell)</option></select></div><div class="field"><label>تاریخ</label><input name="date" type="date" required></div><div class="field"><label>حجم (Lot)</label><input name="lot" type="number" step=".01" min="0" value=".1" required></div><div class="field"><label>قیمت ورود</label><input name="entry" type="number" step="any" required></div><div class="field"><label>قیمت خروج</label><input name="exit" type="number" step="any" required></div><div class="field"><label>اندازه قرارداد</label><input name="contract" type="number" step="any" value="100" required></div><div class="field"><label>حد ضرر (SL)</label><input name="sl" type="number" step="any" placeholder="اختیاری"></div><div class="field"><label>حد سود (TP)</label><input name="tp" type="number" step="any" placeholder="اختیاری"></div><div class="field"><label>سشن معاملاتی</label><select name="session"><option value="">انتخاب نشده</option><option>آسیا</option><option>لندن</option><option>نیویورک</option><option>همپوشانی لندن/نیویورک</option></select></div><div class="field"><label>ستاپ معاملاتی</label><select name="setup"><option value="">انتخاب نشده</option><option>FVG</option><option>BOS</option><option>CHOCH</option><option>Order Block</option><option>Liquidity Sweep</option><option>ترکیبی</option><option>سایر</option></select></div><div class="field"><label>وضعیت ذهنی</label><select name="emotion"><option value="">انتخاب نشده</option><option>آرام و متمرکز</option><option>ترس</option><option>طمع</option><option>عجله</option><option>انتقام از بازار</option></select></div><div class="field"><label>رعایت پلن معاملاتی</label><select name="discipline"><option value="">انتخاب نشده</option><option>بله، کامل</option><option>تا حدودی</option><option>خیر، خارج از پلن</option></select></div><div class="field"><label>کمیسیون و هزینه‌ها ($)</label><input name="costs" type="number" step="any" value="0"></div><div class="field full"><label for="tradeImage">تصویر معامله (اختیاری — فقط یک عکس)</label><input id="tradeImage" type="file" accept="image/*"><small class="muted">برای هر معامله فقط یک تصویر انتخاب کن. حداکثر حجم فایل: ۱۲ مگابایت.</small><div id="tradeImageName" class="muted" style="font-size:11px"></div></div><div class="field full"><label>یادداشت معامله</label><textarea name="notes" placeholder="دلیل ورود، احساسات، اشتباهات و نکات..."></textarea></div></div><div class="actions"><button class="btn primary" type="submit">ذخیره معامله</button><button class="btn" type="button" id="cancel">انصراف</button></div><p class="muted" style="font-size:11px">محاسبه سود/زیان بر اساس اندازه قرارداد واردشده انجام می‌شود؛ اندازه قرارداد نماد را با بروکرت تطبیق بده.</p></form></div></div><div class="modal" id="imageModal"><div class="modalbox"><div class="modalhead"><h3>تصویر معامله</h3><button class="btn" id="closeImage" type="button">✕</button></div><img id="tradePhotoView" alt="تصویر معامله" style="display:block;width:100%;max-height:72vh;object-fit:contain;border-radius:14px;background:#0b1220"><p id="tradePhotoCaption" class="muted" style="font-size:11px;margin:9px 0 0"></p></div></div><div class="toast" id="toast"></div>
-<script>
-/* Emergency splash release: never let a startup error trap the app behind its logo. */
-window.setTimeout(()=>{
- const splash=document.getElementById('startupSplash');
- if(splash){splash.classList.add('is-hidden');window.setTimeout(()=>splash.remove(),600);}
- window.dispatchEvent(new Event('drazon:splash-hidden'));
-},7000);
-window.addEventListener('error',()=>{const splash=document.getElementById('startupSplash');if(splash){splash.classList.add('is-hidden');window.setTimeout(()=>splash.remove(),600);}});
-window.addEventListener('unhandledrejection',()=>{const splash=document.getElementById('startupSplash');if(splash){splash.classList.add('is-hidden');window.setTimeout(()=>splash.remove(),600);}});
-</script>
 <script>
 const KEY='drazon_journal_v1';const THEME_KEY='drazon_journal_theme_v1';
 function applyTheme(mode){const theme=mode==='dark'?'dark':'light';document.body.dataset.theme=theme;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#0b1220':'#2463eb');const toggle=document.getElementById('themeToggle');if(toggle)toggle.setAttribute('aria-checked',String(theme==='dark'));const status=document.getElementById('themeStatus');if(status)status.textContent=theme==='dark'?'تاریک':'روشن';localStorage.setItem(THEME_KEY,theme)}
@@ -592,13 +574,9 @@ function setupDailyWelcome(){
  next?.addEventListener('click',()=>{if(current<notes.length-1){current++;renderNote()}});
  document.getElementById('deleteDailyNote')?.addEventListener('click',()=>{if(!notes.length)return;const removed=notes.splice(current,1);persist();current=Math.min(current,notes.length-1);renderNote();toast('جمله حذف شد')});
 }
-/* Isolate startup modules: a failure in optional widgets must not stop the journal UI. */
-window.removeTrade=removeTrade;
-try{setupDailyWelcome()}catch(error){console.error('Daily welcome init failed',error)}
-try{setupCoachChat()}catch(error){console.error('Coach init failed',error)}
-try{render()}catch(error){console.error('Journal render failed',error);const dash=document.getElementById('dash');if(dash){dash.classList.add('active');dash.insertAdjacentHTML('afterbegin','<div class="card" style="margin:16px;color:#b45309">بخشی از داشبورد با خطا روبه‌رو شد؛ بخش معاملات و تنظیمات را می‌توانی از منو باز کنی.</div>')}}
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;const installButton=document.getElementById('install');if(installButton)installButton.hidden=false});
-const installButton=document.getElementById('install');if(installButton)installButton.onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}else toast('از منوی مرورگر گزینه Install app را انتخاب کن')};
+setupDailyWelcome();
+setupCoachChat();
+window.removeTrade=removeTrade;render();window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('install').hidden=false});document.getElementById('install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}else toast('از منوی مرورگر گزینه Install app را انتخاب کن')};
 const LICENSE_API='https://zxgxjtnaxaojkvsojbay.supabase.co/functions/v1/journal-license-activate';
 const LICENSE_KEY='drazon_journal_license_v1';
 const DEVICE_KEY='drazon_journal_device_v1';
@@ -622,7 +600,6 @@ async function activateLicense(codeOverride=null,silent=false){
    return 'invalid';
   }
   localStorage.setItem(LICENSE_KEY,JSON.stringify({active:true,code,expiresAt:data.expiresAt,checkedAt:Date.now()}));
-  localStorage.setItem(INTRO_SEEN_KEY,'1');
   if(settingsInput)settingsInput.value=code;if(gateInput)gateInput.value=code;
   setLicenseStatus('اشتراک معتبر است و فعال شد. دستگاه: '+(data.device==='activated'?'جدید':'قبلاً فعال‌شده')+' | سقف دستگاه: '+data.maxDevices,true);
   showLicenseGate(false);
@@ -637,59 +614,17 @@ document.getElementById('activateLicense').addEventListener('click',()=>activate
 document.getElementById('checkLicense').addEventListener('click',checkLicense);
 document.getElementById('gateActivateLicense').addEventListener('click',()=>activateLicense());
 document.getElementById('gateLicenseCode').addEventListener('keydown',e=>{if(e.key==='Enter')activateLicense()});
-const INTRO_SEEN_KEY='drazon_journal_intro_seen_v1';
 (async function bootLicenseGate(){
- let saved=null;try{saved=JSON.parse(localStorage.getItem(LICENSE_KEY)||'null')}catch(e){}
- showLicenseGate(false);
- if(saved?.active&&saved?.code){
+ showLicenseGate(true);
+ const saved=JSON.parse(localStorage.getItem(LICENSE_KEY)||'null');
+ if(saved?.code){
   const gateInput=document.getElementById('gateLicenseCode');if(gateInput)gateInput.value=saved.code;
   const result=await activateLicense(saved.code,true);
-  if(result==='valid'){localStorage.setItem(INTRO_SEEN_KEY,'1');showLicenseGate(false);return}
-  if(result==='offline'&&Date.now()-Number(saved.checkedAt||0)<OFFLINE_GRACE_MS&&(!saved.expiresAt||new Date(saved.expiresAt).getTime()>Date.now())){
-   showLicenseGate(false);setLicenseStatus('اتصال موقتاً در دسترس نیست؛ دسترسی آفلاین موقت فعال است.',true);return;
+  if(result==='offline'&&saved.active&&Date.now()-saved.checkedAt<OFFLINE_GRACE_MS&&(!saved.expiresAt||new Date(saved.expiresAt).getTime()>Date.now())){
+   showLicenseGate(false);setLicenseStatus('اتصال موقتاً در دسترس نیست؛ دسترسی آفلاین موقت فعال است.',true);
   }
-  showLicenseGate(true);return;
  }
- if(localStorage.getItem(INTRO_SEEN_KEY)==='1'){showLicenseGate(true);return}
- showLicenseGate(true);
 })();
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{}));
-(()=>{let splashFinished=false;const finishSplash=()=>{if(splashFinished)return;splashFinished=true;const splash=document.getElementById('startupSplash');if(splash){splash.classList.add('is-hidden');setTimeout(()=>{splash.remove();window.dispatchEvent(new Event('drazon:splash-hidden'))},520)}else window.dispatchEvent(new Event('drazon:splash-hidden'))};if(localStorage.getItem('drazon_journal_intro_seen_v1')==='1')finishSplash();else setTimeout(finishSplash,6000);})();
-</script>
-<script>
-/* Independent license-entry recovery path: force the license dialog above all startup layers. */
-(function(){
- const splash=document.getElementById('startupSplash');if(splash)splash.remove();
- const gate=document.getElementById('licenseGate');
- const input=document.getElementById('gateLicenseCode');
- const button=document.getElementById('gateActivateLicense');
- const status=document.getElementById('gateLicenseStatus');
- if(!gate||!input||!button)return;
- gate.hidden=false;gate.style.setProperty('display','flex','important');gate.style.setProperty('position','fixed','important');gate.style.setProperty('inset','0','important');gate.style.setProperty('z-index','2147483647','important');gate.style.setProperty('pointer-events','auto','important');
- [input,button].forEach(el=>{el.style.setProperty('pointer-events','auto','important');el.style.setProperty('touch-action','manipulation','important')});
- const say=(m,ok)=>{if(status){status.textContent=m;status.style.color=ok?'#16865b':'#b7791f'}};
- const device=()=>{let id='';try{id=localStorage.getItem('drazon_journal_device_v1')||'';if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random())+(crypto.randomUUID?crypto.randomUUID():'');localStorage.setItem('drazon_journal_device_v1',id)}}catch(e){id='web-'+Date.now()}return id};
- let busy=false;
- const run=async()=>{
-  if(busy)return;const code=(input.value||'').trim();
-  if(code.length<8){say('کد اشتراک را کامل وارد کن.');input.focus();return}
-  busy=true;button.disabled=true;button.textContent='در حال بررسی...';say('در حال بررسی کد اشتراک...');
-  try{
-   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);
-   const response=await fetch('https://zxgxjtnaxaojkvsojbay.supabase.co/functions/v1/journal-license-activate',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_oTO0YY-GHjqF3VhOZx3nSA_QNwhqGZE','Authorization':'Bearer sb_publishable_oTO0YY-GHjqF3VhOZx3nSA_QNwhqGZE'},body:JSON.stringify({code,deviceId:device(),deviceLabel:(navigator.userAgent||'Mobile device').slice(0,80)}),signal:controller.signal});
-   clearTimeout(timer);const data=await response.json();
-   if(!response.ok||!data.valid){const msg=data.error==='device_limit_reached'?'ظرفیت دو دستگاه این اشتراک تکمیل شده است.':data.error==='license_invalid_or_expired'?'کد اشتراک نامعتبر است یا اعتبار آن تمام شده.':'فعال‌سازی انجام نشد. دوباره تلاش کن.';say(msg);return}
-   localStorage.setItem('drazon_journal_license_v1',JSON.stringify({active:true,code,expiresAt:data.expiresAt,checkedAt:Date.now()}));
-   localStorage.setItem('drazon_journal_intro_seen_v1','1');
-   say('اشتراک تأیید شد؛ در حال ورود به ژورنال...',true);
-   setTimeout(()=>location.reload(),450);
-  }catch(e){say('ارتباط با سرور برقرار نشد. اینترنت را بررسی کن و دوباره بزن.')}
-  finally{busy=false;button.disabled=false;button.textContent='فعال‌سازی و ورود'}
- };
- button.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();run()},true);
- button.addEventListener('touchend',e=>{e.preventDefault();e.stopImmediatePropagation();run()},{capture:true,passive:false});
- button.addEventListener('pointerup',e=>{if(e.pointerType==='touch'){e.preventDefault();e.stopImmediatePropagation();run()}},true);
- input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();run()}},true);
- input.addEventListener('touchstart',()=>{try{input.focus({preventScroll:true})}catch(e){input.focus()}},{passive:true});
-})();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+(()=>{let splashFinished=false;const finishSplash=()=>{if(splashFinished)return;splashFinished=true;const splash=document.getElementById('startupSplash');if(splash){splash.classList.add('is-hidden');setTimeout(()=>{splash.remove();window.dispatchEvent(new Event('drazon:splash-hidden'))},520)}else window.dispatchEvent(new Event('drazon:splash-hidden'))};setTimeout(finishSplash,6000);})();
 </script></body></html>
