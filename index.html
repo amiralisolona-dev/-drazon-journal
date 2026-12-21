@@ -101,7 +101,9 @@ body[data-theme="dark"] .theme-choice[aria-pressed="true"]{background:#1c3457;bo
 body[data-theme="dark"] .settings-group{background:var(--surface);border-color:var(--line)}body[data-theme="dark"] .settings-symbol{background:#1b2c44;color:#a8c7ff}body[data-theme="dark"] .theme-switch{background:#46556b}body[data-theme="dark"] .theme-switch[aria-checked="true"]{background:#3978ed}body[data-theme="dark"] .settings-action{background:#1b2c44;color:#a8c7ff}
 
 /* Animated DRAZON startup screen */
-#startupSplash{position:fixed;inset:0;z-index:40;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#1d3760 0%,#101f38 42%,#091323 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .48s ease,visibility .48s ease};display:none!important
+#startupSplash{position:fixed;inset:0;z-index:40;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#1d3760 0%,#101f38 42%,#091323 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .48s ease,visibility .48s ease}
+/* Emergency bypass: prevent a broken startup animation from blocking the journal. */
+#startupSplash{display:none!important}
 #startupSplash::before,#startupSplash::after{content:"";position:absolute;width: min(78vw,360px);aspect-ratio:1;border:1px solid rgba(126,171,255,.13);border-radius:50%;animation:splashOrbit 12s linear infinite}
 #startupSplash::after{width:min(104vw,470px);border-color:rgba(255,157,61,.10);animation-duration:19s;animation-direction:reverse}
 #startupSplash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}#startupSplash{animation:splashCssFailSafe .5s ease 9s forwards}@keyframes splashCssFailSafe{to{opacity:0;visibility:hidden;pointer-events:none}}
