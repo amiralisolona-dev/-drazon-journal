@@ -682,6 +682,9 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
   finally{busy=false;button.disabled=false;button.textContent='فعال‌سازی و ورود'}
  };
  button.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();run()},true);
+ button.addEventListener('touchend',e=>{e.preventDefault();e.stopImmediatePropagation();run()},{capture:true,passive:false});
+ button.addEventListener('pointerup',e=>{if(e.pointerType==='touch'){e.preventDefault();e.stopImmediatePropagation();run()}},true);
  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();run()}},true);
+ input.addEventListener('touchstart',()=>{try{input.focus({preventScroll:true})}catch(e){input.focus()}},{passive:true});
 })();
 </script></body></html>
