@@ -100,9 +100,6 @@ body[data-theme="dark"] .theme-choice[aria-pressed="true"]{background:#1c3457;bo
 .settings-footer{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px;color:var(--muted)}.settings-footer b{font:800 12px Georgia;letter-spacing:1px}.settings-footer span{font-size:9px;letter-spacing:1.2px}
 body[data-theme="dark"] .settings-group{background:var(--surface);border-color:var(--line)}body[data-theme="dark"] .settings-symbol{background:#1b2c44;color:#a8c7ff}body[data-theme="dark"] .theme-switch{background:#46556b}body[data-theme="dark"] .theme-switch[aria-checked="true"]{background:#3978ed}body[data-theme="dark"] .settings-action{background:#1b2c44;color:#a8c7ff}
 
-/* Hard CSS failsafe: hide startup overlay even if application JavaScript crashes. */
-#startupSplash{animation:drazonSplashFailsafe .1s 8s forwards!important}
-@keyframes drazonSplashFailsafe{to{opacity:0!important;visibility:hidden!important;pointer-events:none!important;display:none!important}}
 /* Animated DRAZON startup screen */
 #startupSplash{position:fixed;inset:0;z-index:40;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#1d3760 0%,#101f38 42%,#091323 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .48s ease,visibility .48s ease}
 #startupSplash::before,#startupSplash::after{content:"";position:absolute;width: min(78vw,360px);aspect-ratio:1;border:1px solid rgba(126,171,255,.13);border-radius:50%;animation:splashOrbit 12s linear infinite}
