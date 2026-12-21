@@ -434,7 +434,7 @@ async function activateLicense(codeOverride=null,silent=false){
  const buttons=['activateLicense','gateActivateLicense'].map(id=>document.getElementById(id)).filter(Boolean);
  buttons.forEach(b=>{b.disabled=true;b.dataset.oldText=b.textContent;b.textContent='در حال بررسی...'});
  try{
-  const response=await fetch(LICENSE_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_oTO0YY-GHjqF3VhOZx3nSA_QNwhqGZE','Authorization':'Bearer sb_publishable_oTO0YY-GHjqF3VhOZx3nSA_QNwhqGZE'},body:JSON.stringify({code,deviceId:deviceIdentity(),deviceLabel:(navigator.userAgent||'Mobile device').slice(0,80)})});
+  const response=await fetch(LICENSE_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_oTO0YY-GHjqF3VhOZx3nSA_QNwhqGZE','Authorization':'Bearer sb_publishable_oTO0YY-GHjqF3VhOZx3nSA_QNwhqGZE'},body:JSON.stringify({code,deviceId:deviceIdentity(),deviceLabel:(navigator.userAgent||'Mobile device').slice(0,80)}),signal:AbortSignal.timeout(12000)});
   const data=await response.json();
   if(!response.ok||!data.valid){
    const messages={license_invalid_or_expired:'کد اشتراک نامعتبر است یا اعتبار آن تمام شده.',device_limit_reached:'ظرفیت دو دستگاه این اشتراک تکمیل شده است.'};
@@ -469,5 +469,5 @@ document.getElementById('gateLicenseCode').addEventListener('keydown',e=>{if(e.k
  }
 })();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-window.addEventListener('load',()=>{const splash=document.getElementById('startupSplash');if(splash){setTimeout(()=>{splash.classList.add('is-hidden');setTimeout(()=>{splash.remove();window.dispatchEvent(new Event('drazon:splash-hidden'))},520)},4480)}else window.dispatchEvent(new Event('drazon:splash-hidden'))},{once:true});
+(()=>{let splashFinished=false;const finishSplash=()=>{if(splashFinished)return;splashFinished=true;const splash=document.getElementById('startupSplash');if(splash){splash.classList.add('is-hidden');setTimeout(()=>{splash.remove();window.dispatchEvent(new Event('drazon:splash-hidden'))},520)}else window.dispatchEvent(new Event('drazon:splash-hidden'))};setTimeout(finishSplash,1800);window.addEventListener('load',finishSplash,{once:true});})();
 </script></body></html>
