@@ -323,7 +323,7 @@ function setupCoachChat(){
   if(has('میانگین','نرخ برد','وین ریت','profit factor','pf','سود خالص')){
    return 'نرخ بردت '+d.rate.toFixed(1)+'٪، Profit Factor '+(d.pf===Infinity?'∞':d.pf.toFixed(2))+' و نتیجه خالص '+moneyFmt(d.net)+' است. نرخ برد به‌تنهایی کافی نیست؛ اندازه میانگین برد و باخت هم مهمه. می‌خوای تفاوت نرخ برد و Profit Factor رو ساده توضیح بدم؟';
   }
-  if(has('سلامت','کمک','چی بلدی','چه کار')){
+  if(has('لیکوییدی سواپ','لیکوییدیتی سواپ','لیکوییدی سویپ','لیکوییدیتی سویپ','لیکوییدیتی سوئیپ','liquidity sweep','liquidity sweeps'))return 'احتمالاً منظورت Liquidity Sweep یا جمع‌کردن نقدینگیه. یعنی قیمت برای لحظه‌ای از یک سقف یا کف مهم عبور می‌کنه تا سفارش‌های حدضرر و سفارش‌های معلق اون محدوده فعال بشن؛ بعد ممکنه سریع به داخل محدوده برگرده. مثلاً قیمت کمی بالاتر از سقف قبلی می‌ره، خریدارها رو وارد می‌کنه و حدضرر فروشنده‌ها رو می‌زنه، اما بعد برمی‌گرده پایین. خودِ عبور از سقف یا کف به‌تنهایی سیگنال ورود نیست؛ بهتره منتظر تأیید مثل برگشت قیمت و تغییر ساختار (CHOCH/BOS) بمونی. اگر منظورت واقعاً Liquidity Swap بوده، بگو تا همون اصطلاح رو توضیح بدم.';\n  if(has('سلامت','کمک','چی بلدی','چه کار')){
    return 'می‌تونم آمار ژورنالت رو خلاصه کنم، ضررها و بردها رو مقایسه کنم، ستاپ‌ها و سشن‌ها رو بررسی کنم و درباره مدیریت ریسک و روان‌شناسی معامله توضیح بدم. سؤال رو هر جور راحتی بپرس.';
   }
   const last=history.slice(-4).map(x=>x.q+' '+x.a).join(' ');
@@ -364,10 +364,12 @@ function setupCoachChat(){
    if(!response.ok||typeof data.answer!=='string')throw new Error(data.error||'ai_unavailable');
    answer=data.answer;online=true;
   }catch(error){
+   console.warn('DRAZON AI online request failed',error);
    answer=respond(q);
+   if(error?.message==='rate_limit')answer='سقف استفاده ساعتی از مربی آنلاین فعلاً پر شده. برای جلوگیری از پاسخ اشتباه، این پاسخ از حالت آفلاین برنامه ارائه می‌شه. کمی بعد دوباره امتحان کن.'+(answer? '\\n\\n'+answer:'');
   }
   history.push({q,a:answer});add(answer,'bot');
-  if(status)status.textContent=online?'متصل به مربی هوشمند آنلاین DRAZON':'حالت آفلاین فعال است؛ پاسخ بر اساس تحلیل داخلی برنامه ارائه شد.';
+  if(status)status.textContent=online?'متصل به مربی هوشمند آنلاین DRAZON':'حالت آفلاین فعال است؛ ممکن است پاسخ‌ها محدودتر باشند.';
   if(submit){submit.disabled=false;submit.textContent='ارسال'}
  };
  const restoreConversation=async()=>{
