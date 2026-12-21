@@ -610,6 +610,7 @@ async function activateLicense(codeOverride=null,silent=false){
    return 'invalid';
   }
   localStorage.setItem(LICENSE_KEY,JSON.stringify({active:true,code,expiresAt:data.expiresAt,checkedAt:Date.now()}));
+  localStorage.setItem(INTRO_SEEN_KEY,'1');
   if(settingsInput)settingsInput.value=code;if(gateInput)gateInput.value=code;
   setLicenseStatus('اشتراک معتبر است و فعال شد. دستگاه: '+(data.device==='activated'?'جدید':'قبلاً فعال‌شده')+' | سقف دستگاه: '+data.maxDevices,true);
   showLicenseGate(false);
@@ -624,17 +625,22 @@ document.getElementById('activateLicense').addEventListener('click',()=>activate
 document.getElementById('checkLicense').addEventListener('click',checkLicense);
 document.getElementById('gateActivateLicense').addEventListener('click',()=>activateLicense());
 document.getElementById('gateLicenseCode').addEventListener('keydown',e=>{if(e.key==='Enter')activateLicense()});
+const INTRO_SEEN_KEY='drazon_journal_intro_seen_v1';
 (async function bootLicenseGate(){
- showLicenseGate(true);
- const saved=JSON.parse(localStorage.getItem(LICENSE_KEY)||'null');
- if(saved?.code){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(LICENSE_KEY)||'null')}catch(e){}
+ showLicenseGate(false);
+ if(saved?.active&&saved?.code){
   const gateInput=document.getElementById('gateLicenseCode');if(gateInput)gateInput.value=saved.code;
   const result=await activateLicense(saved.code,true);
-  if(result==='offline'&&saved.active&&Date.now()-saved.checkedAt<OFFLINE_GRACE_MS&&(!saved.expiresAt||new Date(saved.expiresAt).getTime()>Date.now())){
-   showLicenseGate(false);setLicenseStatus('اتصال موقتاً در دسترس نیست؛ دسترسی آفلاین موقت فعال است.',true);
+  if(result==='valid'){localStorage.setItem(INTRO_SEEN_KEY,'1');showLicenseGate(false);return}
+  if(result==='offline'&&Date.now()-Number(saved.checkedAt||0)<OFFLINE_GRACE_MS&&(!saved.expiresAt||new Date(saved.expiresAt).getTime()>Date.now())){
+   showLicenseGate(false);setLicenseStatus('اتصال موقتاً در دسترس نیست؛ دسترسی آفلاین موقت فعال است.',true);return;
   }
+  showLicenseGate(true);return;
  }
+ if(localStorage.getItem(INTRO_SEEN_KEY)==='1'){showLicenseGate(true);return}
+ window.addEventListener('drazon:splash-hidden',()=>showLicenseGate(true),{once:true});
 })();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-(()=>{let splashFinished=false;const finishSplash=()=>{if(splashFinished)return;splashFinished=true;const splash=document.getElementById('startupSplash');if(splash){splash.classList.add('is-hidden');setTimeout(()=>{splash.remove();window.dispatchEvent(new Event('drazon:splash-hidden'))},520)}else window.dispatchEvent(new Event('drazon:splash-hidden'))};setTimeout(finishSplash,6000);})();
+(()=>{let splashFinished=false;const finishSplash=()=>{if(splashFinished)return;splashFinished=true;const splash=document.getElementById('startupSplash');if(splash){splash.classList.add('is-hidden');setTimeout(()=>{splash.remove();window.dispatchEvent(new Event('drazon:splash-hidden'))},520)}else window.dispatchEvent(new Event('drazon:splash-hidden'))};if(localStorage.getItem('drazon_journal_intro_seen_v1')==='1')finishSplash();else setTimeout(finishSplash,6000);})();
 </script></body></html>
