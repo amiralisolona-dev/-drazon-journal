@@ -50,6 +50,7 @@ input,select,textarea{width:100%;background:#f8faff!important;border:1px solid #
 .coach-jump{position:absolute;right:18px;bottom:14px;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--blue);font-size:22px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.16);display:none;place-items:center;z-index:2;cursor:pointer}
 .coach-jump.visible{display:grid}
 .coach-title{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px}.coach-warning{display:block;width:100%;max-width:none;font-size:9px;line-height:1.6;color:var(--muted);font-weight:500;text-align:right}
+body[data-language="en"]{direction:ltr}body[data-language="en"] .section,body[data-language="en"] .settings-row,body[data-language="en"] .settings-copy,body[data-language="en"] .hero,body[data-language="en"] .field{ text-align:left}body[data-language="en"] th,body[data-language="en"] td{text-align:left}body[data-language="en"] .value{text-align:left}body[data-language="en"] .coach-title{align-items:flex-start}body[data-language="en"] .coach-warning{text-align:left}body[data-language="en"] .daily-note-saved{text-align:left}body[data-language="en"] .daily-note-saved p{text-align:left}body[data-language="en"] .settings-row{direction:ltr}body[data-language="en"] input,body[data-language="en"] textarea,body[data-language="en"] select{text-align:left}
 body[data-theme="dark"] .coach-jump{background:#172438;border-color:#344963;color:#9fc1ff}
 @media(max-width:420px){.coach-warning{font-size:8px}}
 .coach-msg{max-width:96%;padding:12px 14px;border-radius:15px;font-size:13px;line-height:1.85;white-space:normal;overflow-wrap:anywhere}.coach-msg p{margin:0 0 7px}.coach-msg p:last-child{margin-bottom:0}.coach-heading{font-weight:800;color:var(--blue);margin:7px 0 5px}.coach-list-item{display:flex;gap:7px;align-items:flex-start;margin:3px 0}.coach-list-item>span:first-child{color:var(--blue);font-weight:800}.coach-gap{height:5px}.coach-table{margin:8px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.coach-table-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(65px,1fr));gap:5px;padding:7px 8px;border-bottom:1px solid var(--line);font-size:11px}.coach-table-row:first-child{background:var(--surface-2);font-weight:800}.coach-table-row:last-child{border-bottom:0}.coach-table-row span{overflow-wrap:anywhere}.coach-msg code{background:var(--surface-2);padding:1px 4px;border-radius:4px}
@@ -146,6 +147,10 @@ body[data-theme="dark"] .welcome-card h2{ text-shadow:none!important }
 <div class="settings-symbol">◐</div>
 <div class="settings-copy"><strong>حالت ظاهری</strong><small id="themeStatus">روشن</small></div>
 <button type="button" class="theme-switch" id="themeToggle" role="switch" aria-label="تغییر حالت ظاهری" aria-checked="false"><span></span></button>
+</div><div class="settings-row settings-row-static language-row">
+<div class="settings-symbol">文</div>
+<div class="settings-copy"><strong>زبان برنامه</strong><small>زبان پیش‌فرض برنامه فارسی است.</small></div>
+<select id="languageSelect" aria-label="زبان برنامه" style="width:auto;min-width:125px;padding:9px 12px"><option value="fa">فارسی</option><option value="en">English</option></select>
 </div>
 </div>
 <div class="settings-group">
@@ -174,6 +179,105 @@ body[data-theme="dark"] .welcome-card h2{ text-shadow:none!important }
 const KEY='drazon_journal_v1';const THEME_KEY='drazon_journal_theme_v1';
 function applyTheme(mode){const theme=mode==='dark'?'dark':'light';document.body.dataset.theme=theme;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#0b1220':'#2463eb');const toggle=document.getElementById('themeToggle');if(toggle)toggle.setAttribute('aria-checked',String(theme==='dark'));const status=document.getElementById('themeStatus');if(status)status.textContent=theme==='dark'?'تاریک':'روشن';localStorage.setItem(THEME_KEY,theme)}
 applyTheme(localStorage.getItem(THEME_KEY)||'light');
+
+const LANGUAGE_KEY='drazon_journal_language_v1';
+const UI_TRANSLATIONS={
+'داشبورد':'Dashboard','معاملات':'Trades','گزارش عملکرد':'Performance','تنظیمات':'Settings',
+'تنظیمات':'Settings','شخصی‌سازی و مدیریت برنامه':'Customize and manage the app','نمایش':'Appearance',
+'حالت ظاهری':'Appearance mode','روشن':'Light','تاریک':'Dark','تغییر حالت ظاهری':'Toggle appearance',
+'زبان برنامه':'App language','زبان پیش‌فرض برنامه فارسی است.':'The default app language is Persian.',
+'اشتراک و دسترسی':'Subscription & Access','فعال‌سازی اشتراک DRAZON':'Activate DRAZON subscription',
+'کد اشتراک روی حداکثر دو دستگاه فعال می‌شود.':'Your subscription can be activated on up to two devices.',
+'کد لایسنس':'License key','کد اشتراک را وارد کن':'Enter your subscription code',
+'فعال‌سازی اشتراک':'Activate subscription','بررسی وضعیت':'Check status',
+'وضعیت اشتراک: هنوز فعال‌سازی انجام نشده است.':'Subscription status: Not activated yet.',
+'اطلاعات و پشتیبان‌گیری':'Data & Backup','دانلود نسخه پشتیبان':'Download backup',
+'ذخیره یک کپی از معاملات روی دستگاه':'Save a copy of your trades on this device',
+'دانلود':'Download','بازیابی نسخه پشتیبان':'Restore backup',
+'بازگردانی معاملات از فایل قبلی':'Restore trades from a previous file','انتخاب فایل':'Choose file',
+'TRADE SMART. STAY AHEAD.':'TRADE SMART. STAY AHEAD.','دفتر معاملات':'Trading Journal',
+'معامله جدید':'New trade','+ معامله جدید':'+ New trade','آزمایشگاه عملکرد':'Performance Lab',
+'عملکرد بر اساس ستاپ':'Performance by Setup','عملکرد بر اساس سشن':'Performance by Session',
+'روان‌شناسی و انضباط':'Psychology & Discipline','خلاصه عملکرد':'Performance Summary',
+'سود و زیان خالص':'Net Profit & Loss','تعداد معاملات':'Number of Trades','درصد معاملات موفق':'Win Rate',
+'میانگین سود':'Average Win','میانگین ضرر':'Average Loss','حداکثر افت سرمایه':'Maximum Drawdown',
+'تعداد':'Count','نرخ برد':'Win Rate','سود/زیان':'P&L','اطلاعات کافی ثبت نشده است.':'Not enough data yet.',
+'ثبت‌نشده':'Not recorded','معامله':'Trade','معاملات موفق':'Winning trades','معاملات ناموفق':'Losing trades',
+'خرید':'Buy','فروش':'Sell','خرید (Buy)':'Buy','فروش (Sell)':'Sell',
+'تاریخ':'Date','نماد':'Symbol','جهت معامله':'Direction','ورود':'Entry','خروج':'Exit',
+'حد ضرر':'Stop Loss','حد سود':'Take Profit','حجم':'Volume','لات':'Lots','هزینه‌ها':'Costs',
+'ستاپ':'Setup','سشن':'Session','احساس قبل از معامله':'Pre-trade emotion','رعایت پلن':'Plan adherence',
+'یادداشت':'Notes','ذخیره':'Save','ذخیره تغییرات':'Save changes','لغو':'Cancel','حذف':'Delete',
+'ویرایش':'Edit','جستجو':'Search','همه':'All','همه معاملات':'All trades','فیلتر':'Filter',
+'نوع معامله':'Trade type','نتیجه':'Result','سود':'Profit','ضرر':'Loss','خالص':'Net',
+'بازگشت':'Back','بعدی':'Next','قبلی':'Previous','بستن':'Close','ارسال':'Send',
+'پاک‌کردن گفتگو':'Clear chat','گفت‌وگو با مربی هوشمند درازون':'Chat with DRAZON Smart Coach',
+'توجه: گفت‌وگوی شما با ربات DRAZON در نسخه پشتیبان ذخیره نمی‌شود.':'Note: Your DRAZON coach chat is not included in backups.',
+'سلام! من مربی DRAZON هستم. هر سؤالی درباره ترید داری، همین‌جا بپرس.':'Hi! I’m your DRAZON coach. Ask me anything about trading here.',
+'در حال دریافت پاسخ مربی آنلاین…':'Waiting for your online coach…',
+'متصل به مربی هوشمند آنلاین DRAZON':'Connected to DRAZON online smart coach',
+'اتصال به مربی آنلاین برقرار نشد':'Could not connect to the online coach',
+'جمله امروزت رو این پایین ثبت کن تا بعدها برگردی و بخونیش؛ شاید با خوندنش دوباره خاطرات و حس‌وحال امروزت برات زنده بشه.':'Write today’s thought below and save it to revisit later.',
+'می‌خوای امروز یک جمله به خودت تقدیم کنی؟':'Would you like to write a note to yourself today?',
+'جمله امروزت رو اینجا بنویس...':'Write your note here...','ذخیره جمله من':'Save my note',
+'جمله‌ای که برای خودت ثبت کردی':'Your saved note','جمله قدیمی‌تر':'Older note','جمله جدیدتر':'Newer note',
+'حذف این جمله':'Delete this note','سلام رفیق 👋':'Hello, friend 👋',
+'امیدوارم امروز روز معاملاتی خوبی رو تجربه کنی. با تمرکز، نظم و تصمیم‌های هوشمندانه ادامه بده؛ هر قدمی که امروز برمی‌داری، تو رو به تریدر دقیق‌تر، قوی‌تر و موفق‌تری تبدیل می‌کنه. 💙':'Wishing you a great trading day. Stay focused, disciplined, and make thoughtful decisions. Every step helps you become a stronger, more consistent trader. 💙',
+'نصب برنامه':'Install app','از منوی مرورگر گزینه Install app را انتخاب کن':'Choose Install app from your browser menu',
+'اول جمله امروزت رو بنویس':'Write your note first','جمله‌ات ذخیره شد 💙':'Your note has been saved 💙',
+'ذخیره‌سازی انجام نشد؛ فضای دستگاه رو بررسی کن':'Could not save. Check your device storage.',
+'جمله حذف شد':'Note deleted','گفت‌وگو پاک شد. هر سؤالی داری بپرس؛ من آماده‌ام.':'Chat cleared. Ask me anything.',
+'برای استفاده از مربی هوشمند آنلاین، ابتدا اشتراک برنامه را فعال کن.':'Activate your subscription to use the online smart coach.',
+'مربی هوشمند الان مشغول است. چند لحظه دیگر دوباره پیام بفرست.':'The smart coach is busy. Please try again in a moment.',
+'فعلاً ارتباط با مربی هوشمند آنلاین برقرار نشد. پاسخ ساختگی یا ازپیش‌نوشته‌شده به‌جای جواب واقعی نمایش نمی‌دم؛ لطفاً اتصال اینترنت را بررسی کن و دوباره بفرست.':'Could not connect to the online smart coach. I will not show a made-up or canned answer. Check your connection and try again.',
+'کد اشتراک را کامل وارد کن.':'Please enter the complete subscription code.',
+'کد اشتراک نامعتبر است یا اعتبار آن تمام شده.':'Invalid or expired subscription code.',
+'ظرفیت دو دستگاه این اشتراک تکمیل شده است.':'This subscription has reached its two-device limit.',
+'فعال‌سازی انجام نشد. دوباره تلاش کن.':'Activation failed. Please try again.',
+'در حال بررسی...':'Checking...','وضعیت اشتراک:':'Subscription status:',
+'ارتباط با سرور برقرار نشد. اتصال اینترنت را بررسی کن.':'Could not reach the server. Check your internet connection.',
+'پشتیبان بازیابی شد':'Backup restored','فایل معتبر نیست یا بازیابی اطلاعات ناموفق بود':'Invalid file or restore failed',
+'جمله‌ات ذخیره شد 💙':'Your note has been saved 💙'
+};
+const UI_REVERSE=Object.fromEntries(Object.entries(UI_TRANSLATIONS).map(([fa,en])=>[en,fa]));
+function translateNodeText(node,lang){
+ if(node.nodeType!==Node.TEXT_NODE||!node.nodeValue||!node.nodeValue.trim())return;
+ const raw=node.nodeValue,trim=raw.trim(),dict=lang==='en'?UI_TRANSLATIONS:UI_REVERSE;
+ if(dict[trim])node.nodeValue=raw.replace(trim,dict[trim]);
+}
+function applyLanguage(lang){
+ const selected=lang==='en'?'en':'fa';
+ document.documentElement.lang=selected;
+ document.documentElement.dir=selected==='en'?'ltr':'rtl';
+ document.body.dataset.language=selected;
+ const select=document.getElementById('languageSelect');if(select)select.value=selected;
+ document.body.style.fontFamily=selected==='en'?"'Montserrat',system-ui,sans-serif":"'Montserrat','Sahel',Tahoma,system-ui,sans-serif";
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let node;while((node=walker.nextNode())){if(node.parentElement&&!['SCRIPT','STYLE','NOSCRIPT'].includes(node.parentElement.tagName))translateNodeText(node,selected)}
+ document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>{
+  ['placeholder','aria-label','title'].forEach(attr=>{const val=el.getAttribute(attr);if(!val)return;const dict=selected==='en'?UI_TRANSLATIONS:UI_REVERSE;if(dict[val])el.setAttribute(attr,dict[val])});
+ });
+ document.title=selected==='en'?'DRAZON JOURNAL':'DRAZON JOURNAL';
+ localStorage.setItem(LANGUAGE_KEY,selected);
+}
+const languageSelect=document.getElementById('languageSelect');
+if(languageSelect)languageSelect.addEventListener('change',()=>applyLanguage(languageSelect.value));
+const languageObserver=new MutationObserver(records=>{
+ const lang=document.documentElement.lang||'fa';
+ for(const record of records){
+  if(record.type==='characterData')translateNodeText(record.target,lang);
+  else record.addedNodes.forEach(n=>{
+   if(n.nodeType===Node.TEXT_NODE)translateNodeText(n,lang);
+   else if(n.nodeType===Node.ELEMENT_NODE&&!['SCRIPT','STYLE'].includes(n.tagName)){
+    const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while((t=w.nextNode()))translateNodeText(t,lang);
+    ['placeholder','aria-label','title'].forEach(attr=>{if(n.hasAttribute?.(attr)){const v=n.getAttribute(attr),d=lang==='en'?UI_TRANSLATIONS:UI_REVERSE;if(d[v])n.setAttribute(attr,d[v])}});
+   }
+  });
+ }
+});
+languageObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
+applyLanguage(localStorage.getItem(LANGUAGE_KEY)||'fa');
+
 let trades=[];try{const stored=JSON.parse(localStorage.getItem(KEY)||'[]');trades=Array.isArray(stored)?stored:[]}catch(e){trades=[]}let deferred=null;const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(n||0),pnl=t=>((+t.exit-+t.entry)*(t.side==='buy'?1:-1)*+t.lot*+t.contract)-+(t.costs||0),save=()=>{localStorage.setItem(KEY,JSON.stringify(trades));render()};function toast(s){let e=document.getElementById('toast');e.textContent=s;e.style.display='block';setTimeout(()=>e.style.display='none',2300)}function box(l,v,c=''){return '<div class="card"><label>'+l+'</label><div class="value '+c+'">'+v+'</div></div>'}function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function table(a){if(!a.length)return '<div class="empty">هنوز معامله‌ای ثبت نشده است.</div>';return '<div class="tablewrap"><table><thead><tr><th>عملیات</th><th>تاریخ</th><th>نماد</th><th>جهت</th><th>ورود</th><th>خروج</th><th>حجم</th><th>سود/زیان</th></tr></thead><tbody>'+a.slice().sort((x,y)=>y.date.localeCompare(x.date)).map(t=>{let id=esc(t.id),details=[['حد ضرر',t.sl],['حد سود',t.tp],['سشن',t.session],['ستاپ ورود',t.setup],['وضعیت ذهنی',t.emotion],['رعایت پلن',t.discipline],['کمیسیون و هزینه‌ها',t.costs],['یادداشت',t.notes]].filter(x=>x[1]!==undefined&&x[1]!==null&&String(x[1]).trim()!=='');return '<tr><td style="white-space:nowrap"><button class="btn" onclick="toggleDetails(&quot;'+id+'&quot;)">جزئیات</button> <button class="btn" style="border-color:#a85c5c;color:#e58b8b;margin-top:5px" onclick="removeTrade(&quot;'+id+'&quot;)">حذف</button></td><td>'+esc(t.date)+'</td><td>'+esc(t.symbol)+'</td><td>'+(t.side==='buy'?'Buy':'Sell')+'</td><td>'+esc(t.entry)+'</td><td>'+esc(t.exit)+'</td><td>'+esc(t.lot)+'</td><td class="'+(pnl(t)>=0?'green':'red')+'">'+money(pnl(t))+'</td></tr><tr id="details-'+id+'" hidden><td colspan="8"><div style="padding:12px;line-height:2;text-align:right">'+(details.length?details.map(x=>'<div><b>'+x[0]+':</b> '+esc(x[1])+'</div>').join(''):'جزئیات بیشتری برای این معامله ثبت نشده است.')+(t.hasImage?'<div><button class="btn primary trade-photo-action" type="button" onclick="viewTradePhoto(&quot;'+id+'&quot;)">مشاهده تصویر معامله</button></div>':'')+'</div></td></tr>'}).join('')+'</tbody></table></div>'}function toggleDetails(id){let e=document.getElementById('details-'+id);if(e)e.hidden=!e.hidden}function chartSvg(a){if(!a.length)return '<div class="empty">برای نمایش نمودار، ابتدا معامله ثبت کن.</div>';let sorted=a.slice().sort((x,y)=>x.date.localeCompare(y.date)),vals=[],sum=0;sorted.forEach(t=>{sum+=pnl(t);vals.push(sum)});let min=Math.min(0,...vals),max=Math.max(0,...vals);if(max===min)max=min+1;let W=700,H=210,L=38,R=12,T=12,B=26,pts=vals.map((v,i)=>[L+(sorted.length===1?0:i*(W-L-R)/(sorted.length-1)),T+(max-v)*(H-T-B)/(max-min)]),path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' '),zero=T+(max)*(H-T-B)/(max-min);return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="نمودار رشد سرمایه"><line x1="'+L+'" y1="'+zero+'" x2="'+(W-R)+'" y2="'+zero+'" stroke="#777" stroke-dasharray="4 5"/><path d="'+path+'" fill="none" stroke="#d5b36a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="#e5c77f"/>').join('')+'<text x="'+L+'" y="'+(H-5)+'" class="chart-label">شروع</text><text x="'+(W-R)+'" y="'+(H-5)+'" text-anchor="end" class="chart-label">آخرین معامله</text><text x="'+(W-R)+'" y="12" text-anchor="end" class="chart-label">'+money(vals[vals.length-1])+'</text></svg>'}
 function groupStats(key){let m={};trades.forEach(t=>{let k=(t[key]||'ثبت‌نشده').trim();if(!m[k])m[k]={n:0,w:0,l:0,net:0,gw:0,gl:0};let p=pnl(t),g=m[k];g.n++;g.net+=p;if(p>0){g.w++;g.gw+=p}else if(p<0){g.l++;g.gl+=Math.abs(p)}});return Object.entries(m).map(([name,g])=>({name,...g,rate:g.n?g.w/g.n*100:0,pf:g.gl?g.gw/g.gl:(g.gw?Infinity:0)})).sort((a,b)=>b.net-a.net)}
 function breakdownTable(rows,label){if(!rows.length)return '<div class="empty">اطلاعات کافی ثبت نشده است.</div>';return '<div class="tablewrap"><table style="min-width:500px"><thead><tr><th>'+label+'</th><th>تعداد</th><th>نرخ برد</th><th>سود/زیان</th><th>PF</th></tr></thead><tbody>'+rows.map(g=>'<tr><td>'+esc(g.name)+'</td><td>'+g.n+'</td><td>'+g.rate.toFixed(1)+'%</td><td class="'+(g.net>=0?'green':'red')+'">'+money(g.net)+'</td><td>'+(g.pf===Infinity?'∞':g.pf.toFixed(2))+'</td></tr>').join('')+'</tbody></table></div>'}
