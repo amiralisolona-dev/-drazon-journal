@@ -1,0 +1,3 @@
+import {createFileRoute} from '@tanstack/react-router';
+import {Trades} from '@/components/journal/dashboard';
+export const Route=createFileRoute('/trades')({head:()=>({meta:[{"title": "DRAZON JOURNAL \u2014 Trades"}, {"name": "description", "content": "Record and review every trade, strategy and decision."}, {"property": "og:title", "content": "DRAZON JOURNAL \u2014 Trades"}, {"property": "og:description", "content": "Record and review every trade, strategy and decision."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary_large_image"}]}),component:Trades});

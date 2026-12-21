@@ -1,0 +1,3 @@
+import {createFileRoute} from '@tanstack/react-router';
+import {Coach} from '@/components/journal/tools';
+export const Route=createFileRoute('/coach')({head:()=>({meta:[{"title": "DRAZON JOURNAL \u2014 Coach"}, {"name": "description", "content": "Your license-validated specialist trading coach."}, {"property": "og:title", "content": "DRAZON JOURNAL \u2014 Coach"}, {"property": "og:description", "content": "Your license-validated specialist trading coach."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary_large_image"}]}),component:Coach});

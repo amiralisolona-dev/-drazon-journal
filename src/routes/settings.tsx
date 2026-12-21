@@ -1,0 +1,3 @@
+import {createFileRoute} from '@tanstack/react-router';
+import {SettingsPage} from '@/components/journal/tools';
+export const Route=createFileRoute('/settings')({head:()=>({meta:[{"title": "DRAZON JOURNAL \u2014 Settings"}, {"name": "description", "content": "Manage language, theme, secure backup and license diagnostics."}, {"property": "og:title", "content": "DRAZON JOURNAL \u2014 Settings"}, {"property": "og:description", "content": "Manage language, theme, secure backup and license diagnostics."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary_large_image"}]}),component:SettingsPage});
