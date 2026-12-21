@@ -366,11 +366,12 @@ function setupCoachChat(){
    answer=data.answer;online=true;
   }catch(error){
    console.warn('DRAZON AI online request failed',error);
-   answer=respond(q);
-   if(error?.message==='rate_limit')answer='سقف استفاده ساعتی از مربی آنلاین فعلاً پر شده. برای جلوگیری از پاسخ اشتباه، این پاسخ از حالت آفلاین برنامه ارائه می‌شه. کمی بعد دوباره امتحان کن.'+(answer? '\n\n'+answer:'');
+   if(error?.message==='license_missing')answer='برای استفاده از مربی هوشمند آنلاین، ابتدا اشتراک برنامه را فعال کن.';
+   else if(error?.message==='ai_busy')answer='مربی هوشمند الان مشغول است. چند لحظه دیگر دوباره پیام بفرست.';
+   else answer='فعلاً ارتباط با مربی هوشمند آنلاین برقرار نشد. پاسخ ساختگی یا ازپیش‌نوشته‌شده به‌جای جواب واقعی نمایش نمی‌دم؛ لطفاً اتصال اینترنت را بررسی کن و دوباره بفرست.';
   }
   history.push({q,a:answer});add(answer,'bot');
-  if(status)status.textContent=online?'متصل به مربی هوشمند آنلاین DRAZON':'حالت آفلاین فعال است؛ ممکن است پاسخ‌ها محدودتر باشند.';
+  if(status)status.textContent=online?'متصل به مربی هوشمند آنلاین DRAZON':'اتصال به مربی آنلاین برقرار نشد';
   if(submit){submit.disabled=false;submit.textContent='ارسال'}
  };
  const restoreConversation=async()=>{
