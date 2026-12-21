@@ -469,5 +469,5 @@ document.getElementById('gateLicenseCode').addEventListener('keydown',e=>{if(e.k
  }
 })();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-(()=>{let splashFinished=false,minimumTimePassed=false,pageLoaded=document.readyState==='complete';const finishSplash=()=>{if(splashFinished)return;splashFinished=true;const splash=document.getElementById('startupSplash');if(splash){splash.classList.add('is-hidden');setTimeout(()=>{splash.remove();window.dispatchEvent(new Event('drazon:splash-hidden'))},520)}else window.dispatchEvent(new Event('drazon:splash-hidden'))};const tryFinish=()=>{if(minimumTimePassed&&pageLoaded)finishSplash()};setTimeout(()=>{minimumTimePassed=true;tryFinish()},3600);window.addEventListener('load',()=>{pageLoaded=true;tryFinish()},{once:true});setTimeout(finishSplash,8000);})();
+(()=>{let splashFinished=false;const finishSplash=()=>{if(splashFinished)return;splashFinished=true;const splash=document.getElementById('startupSplash');if(splash){splash.classList.add('is-hidden');setTimeout(()=>{splash.remove();window.dispatchEvent(new Event('drazon:splash-hidden'))},520)}else window.dispatchEvent(new Event('drazon:splash-hidden'))};setTimeout(finishSplash,6000);})();
 </script></body></html>
