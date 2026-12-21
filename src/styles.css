@@ -43,7 +43,7 @@ body{background:var(--background);color:var(--foreground)}
 
 /* Official brand mark and working theme switch */
 .mobile-app-shell .topbar-start{gap:10px}
-.mobile-app-shell .topbar-logo{width:38px;height:38px;object-fit:contain;border-radius:9px;flex:none;background:#050607}
+.mobile-app-shell .topbar-logo{width:38px;height:38px;object-fit:contain;border:0;border-radius:0;box-shadow:none;outline:0;flex:none;background:transparent;display:block}
 :root[data-theme="dark"]{color-scheme:dark;--background:#111418;--foreground:#eef1f4;--card:#1b2026;--sidebar:#171c22;--secondary:#252c34;--accent:#303943;--primary:#f28c28;--primary-foreground:#fff;--muted-foreground:#a0a9b3;--border:#343d47;--positive:#35bd7b;--negative:#ef6868;--gold-tint:#30251b;--overlay:rgba(0,0,0,.62)}
 :root[data-theme="light"]{color-scheme:light;--background:#f7f8fa;--foreground:#20252b;--card:#fff;--sidebar:#fff;--secondary:#f0f2f4;--accent:#fff1e4;--primary:#f28c28;--primary-foreground:#fff;--muted-foreground:#77808a;--border:#e7e9ed;--positive:#20a464;--negative:#dc5555;--gold-tint:#fff3e6;--overlay:rgba(20,25,30,.14)}
 .mobile-app-shell .topbar{background:color-mix(in srgb,var(--background) 94%,transparent);border-color:var(--border)}
