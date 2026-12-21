@@ -46,7 +46,7 @@ input,select,textarea{width:100%;background:#f8faff!important;border:1px solid #
 .trade-photo-action{margin-top:8px}.trade-photo-thumb{display:block;max-width:100%;max-height:240px;object-fit:contain;border-radius:12px;margin-top:8px}
 /* Offline conversational coach - isolated UI */
 .coach-chat{display:flex;flex-direction:column;gap:9px;max-height:340px;overflow:auto;padding:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:15px;scroll-behavior:smooth}
-.coach-msg{max-width:92%;padding:10px 12px;border-radius:13px;font-size:13px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.coach-msg{max-width:96%;padding:12px 14px;border-radius:15px;font-size:13px;line-height:1.85;white-space:normal;overflow-wrap:anywhere}.coach-msg p{margin:0 0 7px}.coach-msg p:last-child{margin-bottom:0}.coach-heading{font-weight:800;color:var(--blue);margin:7px 0 5px}.coach-list-item{display:flex;gap:7px;align-items:flex-start;margin:3px 0}.coach-list-item>span:first-child{color:var(--blue);font-weight:800}.coach-gap{height:5px}.coach-table{margin:8px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.coach-table-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(65px,1fr));gap:5px;padding:7px 8px;border-bottom:1px solid var(--line);font-size:11px}.coach-table-row:first-child{background:var(--surface-2);font-weight:800}.coach-table-row:last-child{border-bottom:0}.coach-table-row span{overflow-wrap:anywhere}.coach-msg code{background:var(--surface-2);padding:1px 4px;border-radius:4px}
 .coach-bot{align-self:flex-start;background:var(--surface);border:1px solid var(--line);color:var(--text);border-bottom-right-radius:4px}
 .coach-user{align-self:flex-end;background:#dce9ff;color:#18345e;border-bottom-left-radius:4px}
 .coach-prompts{display:flex;gap:7px;overflow:auto;padding:9px 0 2px;scrollbar-width:none}.coach-prompts .btn{white-space:nowrap;font-size:11px;padding:7px 10px}
@@ -249,7 +249,20 @@ function setupCoachChat(){
  if(!form||!input||!chat||form.dataset.ready==='1')return;
  form.dataset.ready='1';
  const history=[];
- const add=(text,who='bot')=>{const el=document.createElement('div');el.className='coach-msg '+(who==='user'?'coach-user':'coach-bot');el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight};
+ const formatCoachText=value=>{
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const lines=String(value||'').replace(/\\r/g,'').split('\\n');
+  let out=[],table=[];
+  const flush=()=>{if(table.length){out.push('<div class="coach-table">'+table.map(row=>'<div class="coach-table-row">'+row.map(cell=>'<span>'+esc(cell.trim()).replace(/\\*\\*(.*?)\\*\\*/g,'<strong>$1</strong>')+'</span>').join('')+'</div>').join('')+'</div>');table=[]}};
+  for(const raw of lines){const line=raw.trim();if(line.startsWith('|')&&line.endsWith('|')){if(/^\\|[\\s:|\\-]+\\|$/.test(line))continue;table.push(line.slice(1,-1).split('|'));continue}flush();if(!line){out.push('<div class="coach-gap"></div>');continue}
+   let content=esc(line).replace(/\\*\\*(.*?)\\*\\*/g,'<strong>$1</strong>').replace(/\\*(.*?)\\*/g,'<em>$1</em>').replace(/\\`(.*?)\\`/g,'<code>$1</code>');
+   if(/^#{1,3}\\s/.test(line)){content=content.replace(/^#{1,3}\\s/,'');out.push('<div class="coach-heading">'+content+'</div>')}
+   else if(/^[-•]\\s*/.test(line)){out.push('<div class="coach-list-item"><span>•</span><span>'+content.replace(/^[-•]\\s*/,'')+'</span></div>')}
+   else if(/^\\d+[.)]\\s*/.test(line)){out.push('<div class="coach-list-item"><span>›</span><span>'+content.replace(/^\\d+[.)]\\s*/,'')+'</span></div>')}
+   else out.push('<p>'+content+'</p>');
+  }flush();return out.join('');
+ };
+ const add=(text,who='bot')=>{const el=document.createElement('div');el.className='coach-msg '+(who==='user'?'coach-user':'coach-bot');if(who==='user')el.textContent=text;else el.innerHTML=formatCoachText(text);chat.appendChild(el);chat.scrollTop=chat.scrollHeight};
  const moneyFmt=n=>money(n);
  const snapshot=()=>{
   const a=trades.slice().sort((x,y)=>(x.date||'').localeCompare(y.date||'')),n=a.length;
@@ -264,8 +277,10 @@ function setupCoachChat(){
  const respond=q=>{
   const d=snapshot(),v=q.toLowerCase().replace(/[؟?!.,،]/g,' ').replace(/\s+/g,' ').trim();
   const has=(...words)=>words.some(w=>v.includes(w));
-  if(!d.n)return 'هنوز معامله‌ای در ژورنالت ثبت نشده. اول چند معامله ثبت کن تا بتونم بر اساس عملکرد واقعی خودت تحلیل بدم. فعلاً هم می‌تونم مفاهیم معاملاتی رو توضیح بدم.';
-  if(has('سلام','درود','خوبی','چطوری'))return 'سلام! خوش اومدی. می‌تونیم عملکرد معاملاتت رو با هم بررسی کنیم. دوست داری از سود و ضرر شروع کنیم یا ستاپ‌ها و مدیریت ریسک؟';
+  if(has('سلام','درود','خوبی','چطوری','صبح بخیر','شب بخیر'))return 'سلام! خوش اومدی 🌱 ممنون، خوبم. تو چطوری؟ هر وقت آماده‌ای درباره معاملات یا هر موضوع معاملاتی که ذهنت رو مشغول کرده صحبت کنیم.';
+  if(has('ممنون','مرسی','سپاس'))return 'خواهش می‌کنم! خوشحالم که کمک کردم. هر سؤال دیگه‌ای داشتی بپرس.';
+  if(has('خداحافظ','فعلاً','شب خوش'))return 'موفق باشی رفیق؛ با آرامش و طبق برنامه پیش برو. هر وقت خواستی من اینجام.';
+  if(!d.n)return 'هنوز معامله‌ای در ژورنالت ثبت نشده. می‌تونم مفاهیم معاملاتی رو توضیح بدم یا وقتی معاملاتت رو ثبت کردی، عملکردت رو بر اساس داده‌های واقعی بررسی کنم.';
   if(has('خلاصه','وضعیت','عملکرد','چطورم','چطوره')){
    return 'خلاصه وضعیتت بر اساس '+d.n+' معامله ثبت‌شده:\n• سود/زیان خالص: '+moneyFmt(d.net)+'\n• نرخ برد: '+d.rate.toFixed(1)+'٪\n• Profit Factor: '+(d.pf===Infinity?'∞':d.pf.toFixed(2))+'\n• میانگین نتیجه هر معامله: '+moneyFmt(d.avg)+'\n• بیشترین افت تجمعی: '+moneyFmt(d.dd)+'\n'+(d.n<20?'نمونه هنوز کوچیکه؛ فعلاً نتیجه‌گیری قطعی نکن.':'این آمار برای دیدن الگوهای اولیه مفیده، اما تضمین‌کننده تکرار نتیجه نیست.')+'\nکدوم بخش رو دقیق‌تر بررسی کنیم؟';
   }
