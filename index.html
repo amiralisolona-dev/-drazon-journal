@@ -646,4 +646,35 @@ const INTRO_SEEN_KEY='drazon_journal_intro_seen_v1';
 })();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{}));
 (()=>{let splashFinished=false;const finishSplash=()=>{if(splashFinished)return;splashFinished=true;const splash=document.getElementById('startupSplash');if(splash){splash.classList.add('is-hidden');setTimeout(()=>{splash.remove();window.dispatchEvent(new Event('drazon:splash-hidden'))},520)}else window.dispatchEvent(new Event('drazon:splash-hidden'))};if(localStorage.getItem('drazon_journal_intro_seen_v1')==='1')finishSplash();else setTimeout(finishSplash,6000);})();
+</script>
+<script>
+/* Independent license-entry recovery path: works even if the main UI initializer fails. */
+(function(){
+ const gate=document.getElementById('licenseGate');
+ const input=document.getElementById('gateLicenseCode');
+ const button=document.getElementById('gateActivateLicense');
+ const status=document.getElementById('gateLicenseStatus');
+ if(!gate||!input||!button)return;
+ const say=(m,ok)=>{if(status){status.textContent=m;status.style.color=ok?'#16865b':'#b7791f'}};
+ const device=()=>{let id='';try{id=localStorage.getItem('drazon_journal_device_v1')||'';if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random())+(crypto.randomUUID?crypto.randomUUID():'');localStorage.setItem('drazon_journal_device_v1',id)}}catch(e){id='web-'+Date.now()}return id};
+ let busy=false;
+ const run=async()=>{
+  if(busy)return;const code=(input.value||'').trim();
+  if(code.length<8){say('کد اشتراک را کامل وارد کن.');input.focus();return}
+  busy=true;button.disabled=true;button.textContent='در حال بررسی...';say('در حال بررسی کد اشتراک...');
+  try{
+   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);
+   const response=await fetch('https://zxgxjtnaxaojkvsojbay.supabase.co/functions/v1/journal-license-activate',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_oTO0YY-GHjqF3VhOZx3nSA_QNwhqGZE','Authorization':'Bearer sb_publishable_oTO0YY-GHjqF3VhOZx3nSA_QNwhqGZE'},body:JSON.stringify({code,deviceId:device(),deviceLabel:(navigator.userAgent||'Mobile device').slice(0,80)}),signal:controller.signal});
+   clearTimeout(timer);const data=await response.json();
+   if(!response.ok||!data.valid){const msg=data.error==='device_limit_reached'?'ظرفیت دو دستگاه این اشتراک تکمیل شده است.':data.error==='license_invalid_or_expired'?'کد اشتراک نامعتبر است یا اعتبار آن تمام شده.':'فعال‌سازی انجام نشد. دوباره تلاش کن.';say(msg);return}
+   localStorage.setItem('drazon_journal_license_v1',JSON.stringify({active:true,code,expiresAt:data.expiresAt,checkedAt:Date.now()}));
+   localStorage.setItem('drazon_journal_intro_seen_v1','1');
+   say('اشتراک تأیید شد؛ در حال ورود به ژورنال...',true);
+   setTimeout(()=>location.reload(),450);
+  }catch(e){say('ارتباط با سرور برقرار نشد. اینترنت را بررسی کن و دوباره بزن.')}
+  finally{busy=false;button.disabled=false;button.textContent='فعال‌سازی و ورود'}
+ };
+ button.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();run()},true);
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();run()}},true);
+})();
 </script></body></html>
