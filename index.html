@@ -333,8 +333,15 @@ function setupCoachChat(){
  const contextSummary=()=>{
   const d=snapshot();
   const groupText=arr=>arr.slice(0,6).map(g=>g.name+': '+g.n+' معامله، '+g.w+' برد، '+g.l+' باخت، خالص '+moneyFmt(g.net)).join('؛ ');
-  return 'تعداد معاملات: '+d.n+'؛ برد: '+d.wins.length+'؛ باخت: '+d.losses.length+'؛ خالص: '+moneyFmt(d.net)+'؛ نرخ برد: '+d.rate.toFixed(1)+'٪؛ Profit Factor: '+(d.pf===Infinity?'بی‌نهایت':d.pf.toFixed(2))+'؛ میانگین هر معامله: '+moneyFmt(d.avg)+'؛ افت تجمعی: '+moneyFmt(d.dd)+'؛ بیشترین زنجیره ضرر: '+d.maxLossRun+
-   '\nستاپ‌ها: '+(groupText(d.setups)||'ثبت نشده')+'\nسشن‌ها: '+(groupText(d.sessions)||'ثبت نشده')+'\nاحساسات: '+(groupText(d.emotions)||'ثبت نشده')+'\nانضباط: '+(groupText(d.discipline)||'ثبت نشده');
+  const recent=d.a.slice(-20).map(t=>[
+   'تاریخ '+(t.date||'نامشخص'),'نماد '+(t.symbol||'نامشخص'),'جهت '+(t.side==='buy'?'Buy':t.side==='sell'?'Sell':'نامشخص'),
+   'ورود '+(t.entry??'ثبت‌نشده'),'خروج '+(t.exit??'ثبت‌نشده'),'SL '+(t.sl||'ثبت‌نشده'),'TP '+(t.tp||'ثبت‌نشده'),
+   'Lot '+(t.lot??'نامشخص'),'نتیجه '+moneyFmt(pnl(t)),'ستاپ '+(t.setup||'ثبت‌نشده'),'سشن '+(t.session||'ثبت‌نشده'),
+   'احساس '+(t.emotion||'ثبت‌نشده'),'پلن '+(t.discipline||'ثبت‌نشده'),'یادداشت '+(t.notes||'ندارد')
+  ].join(' | ')).join('\n');
+  return 'گزارش کلی ژورنال: تعداد معاملات '+d.n+'؛ برد '+d.wins.length+'؛ باخت '+d.losses.length+'؛ خالص '+moneyFmt(d.net)+'؛ نرخ برد '+d.rate.toFixed(1)+'٪؛ Profit Factor '+(d.pf===Infinity?'بی‌نهایت':d.pf.toFixed(2))+'؛ میانگین هر معامله '+moneyFmt(d.avg)+'؛ افت تجمعی '+moneyFmt(d.dd)+'؛ بیشترین زنجیره ضرر '+d.maxLossRun+
+   '\nعملکرد ستاپ‌ها: '+(groupText(d.setups)||'ثبت نشده')+'\nعملکرد سشن‌ها: '+(groupText(d.sessions)||'ثبت نشده')+'\nاحساسات: '+(groupText(d.emotions)||'ثبت نشده')+'\nانضباط: '+(groupText(d.discipline)||'ثبت نشده')+
+   '\n۲۰ معامله اخیر (قدیمی به جدید):\n'+(recent||'هنوز معامله‌ای ثبت نشده است.');
  };
  const send=async raw=>{
   const q=String(raw||'').trim();if(!q)return;
@@ -344,15 +351,6 @@ function setupCoachChat(){
   const status=document.getElementById('coachConnectionStatus');
   if(status)status.textContent='در حال دریافت پاسخ مربی آنلاین…';
   let answer='',online=false;
-  const social=socialReply(q);
-  if(social){
-   answer=social;
-   history.push({q,a:answer});
-   add(answer,'bot');
-   if(status)status.textContent='گفت‌وگوی عادی';
-   if(submit){submit.disabled=false;submit.textContent='ارسال'}
-   return;
-  }
   try{
    const saved=JSON.parse(localStorage.getItem('drazon_journal_license_v1')||'null');
    const deviceId=localStorage.getItem('drazon_journal_device_v1')||'';
@@ -360,7 +358,7 @@ function setupCoachChat(){
    const response=await fetch('https://zxgxjtnaxaojkvsojbay.supabase.co/functions/v1/drazon-ai-coach',{
     method:'POST',
     headers:{'Content-Type':'application/json','apikey':'sb_publishable_oTO0YY-GHjqF3VhOZx3nSA_QNwhqGZE','Authorization':'Bearer sb_publishable_oTO0YY-GHjqF3VhOZx3nSA_QNwhqGZE'},
-    body:JSON.stringify({code:saved.code,deviceId,message:q,history:history.slice(-8).flatMap(x=>[{role:'user',content:x.q},{role:'assistant',content:x.a}]).slice(-8),context:contextSummary()})
+    body:JSON.stringify({code:saved.code,deviceId,message:q,context:contextSummary()})
    });
    const data=await response.json();
    if(!response.ok||typeof data.answer!=='string')throw new Error(data.error||'ai_unavailable');
@@ -372,6 +370,25 @@ function setupCoachChat(){
   if(status)status.textContent=online?'متصل به مربی هوشمند آنلاین DRAZON':'حالت آفلاین فعال است؛ پاسخ بر اساس تحلیل داخلی برنامه ارائه شد.';
   if(submit){submit.disabled=false;submit.textContent='ارسال'}
  };
+ const restoreConversation=async()=>{
+  try{
+   const saved=JSON.parse(localStorage.getItem('drazon_journal_license_v1')||'null');
+   const deviceId=localStorage.getItem('drazon_journal_device_v1')||'';
+   if(!saved?.active||!saved.code||!deviceId)return;
+   const response=await fetch('https://zxgxjtnaxaojkvsojbay.supabase.co/functions/v1/drazon-ai-coach',{
+    method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_oTO0YY-GHjqF3VhOZx3nSA_QNwhqGZE','Authorization':'Bearer sb_publishable_oTO0YY-GHjqF3VhOZx3nSA_QNwhqGZE'},
+    body:JSON.stringify({mode:'load',code:saved.code,deviceId,message:'load',context:''})
+   });
+   const data=await response.json();
+   if(response.ok&&Array.isArray(data.history)&&data.history.length){
+    chat.innerHTML='';
+    data.history.slice(-80).forEach(m=>add(m.content,m.role==='user'?'user':'bot'));
+    for(let i=0;i<data.history.length;i++)if(data.history[i].role==='user'&&data.history[i+1]?.role==='assistant')history.push({q:data.history[i].content,a:data.history[i+1].content});
+    if(status)status.textContent='حافظه گفت‌وگو بازیابی شد • مربی آنلاین';
+   }
+  }catch(error){console.warn('Coach memory restore unavailable',error)}
+ };
+ restoreConversation();
  form.addEventListener('submit',e=>{e.preventDefault();send(input.value)});
  chat.closest('.coach-card').querySelectorAll('.coach-prompt').forEach(b=>b.addEventListener('click',()=>send(b.textContent)));
  document.getElementById('coachClear')?.addEventListener('click',()=>{history.length=0;chat.innerHTML='';add('گفت‌وگو پاک شد. هر سؤالی داری بپرس؛ من آماده‌ام.');});
