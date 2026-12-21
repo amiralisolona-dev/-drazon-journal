@@ -95,7 +95,7 @@
     "typescript-eslint": "^8.73.0",
     "vite": "8.1.7",
     "vitest": "^4.1.12",
-    "@cloudflare/vite-plugin": "latest",
+    "@cloudflare/vite-plugin": "^1.0.0",
     "wrangler": "latest"
   },
   "engines": {
