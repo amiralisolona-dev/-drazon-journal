@@ -17,7 +17,6 @@ export function Dashboard(){
  useEffect(()=>{setVisible('');let i=0;const timer=window.setInterval(()=>{i+=1;setVisible(message.slice(0,i));if(i>=message.length)window.clearInterval(timer);},42);return()=>window.clearInterval(timer);},[message]);
  return <section className="home-welcome" aria-label={t('خوش‌آمدگویی','Welcome')}>
   <div className="home-welcome-kicker">DRAZON JOURNAL <span>•</span> STAY AHEAD</div>
-  <h1>{t('سلام رفیق، خوش اومدی!','Hey, welcome!')} <span aria-hidden="true">👋</span></h1>
   <p className="home-typewriter" aria-live="polite">{visible}<span className="typing-cursor" aria-hidden="true"/></p>
  </section>;
 }
