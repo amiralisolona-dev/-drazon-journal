@@ -5,6 +5,7 @@ import {AreaChart,Area,CartesianGrid,XAxis,YAxis,Tooltip,ResponsiveContainer} fr
 import {useJournal} from './provider';
 import {metrics,net,downloadJson,type Trade} from '@/lib/journal';
 import {TradeEditor,TradeDetail} from './trade-editor';
+import {ReportCoach} from './report-coach';
 export function money(n:number|null){return n===null?'—':!Number.isFinite(n)?'∞':new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);}
 export function PageHeading({fa,en,subfa,suben,action=true}:{fa:string;en:string;subfa:string;suben:string;action?:boolean}){const {t,lang}=useJournal();const [open,setOpen]=useState(false);return <><div className="page-heading"><div><div className="eyebrow">DRAZON JOURNAL <span> / </span> YOUR TRADING EDGE</div><h1>{t(fa,en)}</h1><p>{t(subfa,suben)}</p></div><div className="heading-actions"><span className="date-label"><CalendarDays size={16}/>{new Intl.DateTimeFormat(lang==='fa'?'fa-IR':'en-GB',{month:'long',day:'numeric',year:'numeric'}).format(new Date())}</span>{action&&<button className="primary-btn" onClick={()=>setOpen(true)}><Plus size={17}/>{t('معامله جدید','New trade')}</button>}</div></div><TradeEditor open={open} onClose={()=>setOpen(false)}/></>;}
 export function Empty({fa,en}:{fa:string;en:string}){const {t}=useJournal();return <div className="empty"><div className="empty-icon"><Activity size={24}/></div><strong>{t(fa,en)}</strong><p>{t('با ثبت اولین معامله، مسیر رشدت را ببین.','Log your first trade to see your progress take shape.')}</p></div>;}
@@ -75,5 +76,5 @@ export function Analytics(){
   [t('میانگین سود','Average win'),money(m.averageWin)],
   [t('میانگین زیان','Average loss'),money(m.averageLoss)]
  ];
- return <><PageHeading fa="گزارش عملکرد" en="Performance report" subfa="خلاصه‌ای از عملکرد واقعی معاملاتت." suben="A clear overview of your actual trading performance." action={false}/><div className="stat-grid analytics-stats">{stats.map(([label,value])=><div className="panel stat-card" key={label}><span>{label}</span><strong dir="ltr">{value}</strong></div>)}</div><Equity trades={rows}/></>;
+ return <><PageHeading fa="گزارش عملکرد" en="Performance report" subfa="خلاصه‌ای از عملکرد واقعی معاملاتت." suben="A clear overview of your actual trading performance." action={false}/><div className="stat-grid analytics-stats">{stats.map(([label,value])=><div className="panel stat-card" key={label}><span>{label}</span><strong dir="ltr">{value}</strong></div>)}</div><Equity trades={rows}/><ReportCoach/></>;
 }
