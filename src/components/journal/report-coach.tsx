@@ -3,23 +3,21 @@ import {AlertCircle,ArrowUpRight,LockKeyhole,RotateCcw,Send,ShieldCheck,Sparkles
 import {useJournal} from './provider';
 import {metrics} from '@/lib/journal';
 const money=(n:number|null)=>n===null?'—':!Number.isFinite(n)?'∞':new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
-import {askCoach,getStoredLicense} from '@/lib/integration';
+import {askCoach} from '@/lib/integration';
 
 export function ReportCoach(){
  const {data,t,saveMessages}=useJournal();
  const [input,setInput]=useState('');
  const [error,setError]=useState('');
  const [sending,setSending]=useState(false);
- const [licenseActive,setLicenseActive]=useState(false);
  const bodyRef=useRef<HTMLDivElement>(null);
  const m=metrics(data.trades);
  const screenshots=data.trades.filter(x=>x.screenshot).slice(-2);
- useEffect(()=>{try{setLicenseActive(!!getStoredLicense());}catch{setLicenseActive(false);}},[]);
  useEffect(()=>{const el=bodyRef.current;if(el)el.scrollTop=el.scrollHeight;},[data.messages,sending,error]);
  async function send(e?:FormEvent){
   e?.preventDefault();
   const question=input.trim();
-  if(!question||sending||!licenseActive)return;
+  if(!question||sending)return;
   setError('');
   setSending(true);
   const context={
@@ -48,8 +46,8 @@ export function ReportCoach(){
      {sending&&<div className="chat-message assistant"><strong>DRAZON AI</strong><p>{t('در حال بررسی ژورنال و آماده‌سازی پاسخ…','Reviewing your journal and preparing a response…')}</p></div>}
      {error&&<div role="alert" className="chat-error"><AlertCircle size={18}/><p>{error}</p><button className="text-button" type="button" onClick={()=>void send()}><RotateCcw size={15}/>{t('تلاش مجدد','Retry')}</button></div>}
     </div>
-    <div className="connection-notice"><LockKeyhole size={14}/>{licenseActive?t('مجوز فعال • ارتباط امن از طریق Supabase','License active • secure Supabase connection'):t('برای استفاده از مربی، ابتدا مجوز را در تنظیمات فعال کن.','Activate your license in Settings to use the coach.')}</div>
-    <form className="chat-composer" onSubmit={send}><textarea aria-label={t('پیام به مربی','Message your coach')} value={input} onChange={e=>setInput(e.target.value)} placeholder={t('سؤالت درباره ترید را بنویس…','Ask your trading question…')} rows={2}/><button className="primary-btn" type="submit" disabled={!input.trim()||sending||!licenseActive} aria-label={t('ارسال پیام','Send message')}>{sending?t('در حال ارسال…','Sending…'):<Send size={18}/>}</button></form>
+    <div className="connection-notice"><LockKeyhole size={14}/>{t('نسخه آزمایشی • استفاده بدون نیاز به لایسنس','Preview version • no license required')}</div>
+    <form className="chat-composer" onSubmit={send}><textarea aria-label={t('پیام به مربی','Message your coach')} value={input} onChange={e=>setInput(e.target.value)} placeholder={t('سؤالت درباره ترید را بنویس…','Ask your trading question…')} rows={2}/><button className="primary-btn" type="submit" disabled={!input.trim()||sending} aria-label={t('ارسال پیام','Send message')}>{sending?t('در حال ارسال…','Sending…'):<Send size={18}/>}</button></form>
     <p className="chat-disclaimer">{t('اطلاعات ژورنال فقط برای تحلیل معاملاتی ارسال می‌شود. پاسخ‌ها تضمین سود یا سیگنال قطعی نیستند.','Journal data is used only for trading analysis. Responses are not guaranteed profits or certain signals.')}</p>
    </div>
    <aside className="panel context-panel"><div className="panel-header"><h2>{t('اطلاعات در دسترس مربی','Coach context')}</h2><ShieldCheck size={18}/></div><p>{t('خلاصه کل عملکرد، ۸۰ معامله اخیر، ۴۰ یادداشت اخیر و تا ۲ تصویر نمودار آخر در تحلیل استفاده می‌شود.','The coach receives overall performance, up to 80 recent trades, 40 recent notes, and up to 2 latest chart screenshots.')}</p>{[[t('معاملات ثبت‌شده','Logged trades'),String(data.trades.length)],[t('معاملات بسته‌شده','Closed trades'),String(m.count)],[t('سود / زیان خالص','Net P/L'),money(m.total)],[t('نرخ برد','Win rate'),m.winRate===null?'—':m.winRate.toFixed(1)+'%'],[t('یادداشت‌ها','Notes'),String(data.notes.length)]].map(([k,v])=><div className="context-row" key={k}><span>{k}</span><strong dir="ltr">{v}</strong></div>)}<div className="provider-info"><ImageIcon size={20}/><strong>{t('تحلیل تصویر نمودار','Chart image analysis')}</strong><p>{screenshots.length?t(String(screenshots.length)+' تصویر اخیر برای بررسی بصری ارسال می‌شود.',String(screenshots.length)+' recent screenshot(s) will be sent for visual review.'):t('هنوز تصویری در معاملاتت بارگذاری نشده.','No trade screenshots have been uploaded yet.')}</p></div><div className="provider-info"><LockKeyhole size={20}/><strong>{t('حریم خصوصی','Privacy')}</strong><p>{t('کلید سرویس فقط روی سرور می‌ماند؛ گفتگو روی همین دستگاه ذخیره می‌شود.','The provider key stays server-side; chat history is stored on this device.')}</p></div></aside>
