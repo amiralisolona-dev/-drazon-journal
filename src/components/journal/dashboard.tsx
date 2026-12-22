@@ -18,8 +18,8 @@ export function Dashboard(){
  const sortedNotes=data.notes.slice().sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
  const [activeNoteId,setActiveNoteId]=useState<string|null>(null);
  useEffect(()=>{
-  const key='drazon_home_welcome_typed_v1';
-  try{if(localStorage.getItem(key)==='1'){setVisible(message);return;}localStorage.setItem(key,'1');}catch{}
+  const key='drazon_home_welcome_typed_session_v1';
+  try{if(sessionStorage.getItem(key)==='1'){setVisible(message);return;}sessionStorage.setItem(key,'1');}catch{}
   let i=0;
   const timer=window.setInterval(()=>{i+=1;setVisible(message.slice(0,i));if(i>=message.length)window.clearInterval(timer);},48);
   return()=>window.clearInterval(timer);
