@@ -25,7 +25,7 @@ export function Dashboard(){
   return()=>window.clearInterval(timer);
  },[message]);
  const activeIndex=sortedNotes.findIndex(note=>note.id===activeNoteId);
- const selectedNote=activeIndex>=0?sortedNotes[activeIndex]:sortedNotes[sortedNotes.length-1];
+ const selectedIndex=activeIndex>=0?activeIndex:sortedNotes.length-1;\n const selectedNote=sortedNotes[selectedIndex];
  const dateLabel=(value:string)=>new Intl.DateTimeFormat(lang==='fa'?'fa-IR-u-ca-persian':'en-GB',{dateStyle:'full',timeStyle:'short',timeZone:'Asia/Tehran'}).format(new Date(value));
  function addNote(){
   const text=draft.trim();
@@ -56,7 +56,7 @@ export function Dashboard(){
    <div className="daily-notes-history">
     <div className="daily-notes-history-head"><strong>{t('یادداشت‌های روزهای گذشته','Your previous notes')}</strong><span>{sortedNotes.length} {t('یادداشت','notes')}</span></div>
     {selectedNote?<div className="daily-note-entry" key={selectedNote.id}><p>{selectedNote.text}</p><time dateTime={selectedNote.date}>{dateLabel(selectedNote.date)}</time></div>:<div className="daily-note-empty">{t('هنوز جمله‌ای ثبت نکرده‌ای. اولین یادگاری‌ات را همین امروز بنویس.','No notes yet. Write your first little reminder today.')}</div>}
-    <div className="daily-note-navigation"><button type="button" className="secondary-btn" onClick={()=>moveNote(-1)} disabled={!selectedNote||activeIndex<=0}>{t('قدیمی‌تر','Older')} <ChevronRight size={16}/></button><button type="button" className="secondary-btn" onClick={()=>moveNote(1)} disabled={!selectedNote||activeIndex<0||activeIndex>=sortedNotes.length-1}><ChevronLeft size={16}/> {t('جدیدتر','Newer')}</button></div>
+    <div className="daily-note-navigation"><button type="button" className="secondary-btn" onClick={()=>moveNote(-1)} disabled={!selectedNote||selectedIndex<=0}>{t('قدیمی‌تر','Older')} <ChevronRight size={16}/></button><button type="button" className="secondary-btn" onClick={()=>moveNote(1)} disabled={!selectedNote||selectedIndex>=sortedNotes.length-1}><ChevronLeft size={16}/> {t('جدیدتر','Newer')}</button></div>
    </div>
   </section>
  </section>;
