@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import {Link} from '@tanstack/react-router';
-import {ArrowUpRight,ArrowDownRight,Plus,CalendarDays,TrendingUp,Target,Scale,Wallet,Sparkles,ChevronLeft,BookOpen,Activity,Download,SlidersHorizontal} from 'lucide-react';
+import {ArrowUpRight,ArrowDownRight,Plus,CalendarDays,TrendingUp,Target,Scale,Wallet,Sparkles,ChevronLeft,ChevronRight,BookOpen,Activity,Download,SlidersHorizontal} from 'lucide-react';
 import {AreaChart,Area,CartesianGrid,XAxis,YAxis,Tooltip,ResponsiveContainer,BarChart,Bar,Cell} from 'recharts';
 import {useJournal} from './provider';
 import {metrics,breakdown,net,downloadJson,type Trade} from '@/lib/journal';
@@ -27,7 +27,7 @@ export function Dashboard(){
  const activeIndex=sortedNotes.findIndex(note=>note.id===activeNoteId);
  const selectedIndex=activeIndex>=0?activeIndex:sortedNotes.length-1;
  const selectedNote=sortedNotes[selectedIndex];
- const dateLabel=(value:string)=>new Intl.DateTimeFormat(lang==='fa'?'fa-IR-u-ca-persian':'en-GB',{dateStyle:'full',timeStyle:'short',timeZone:'Asia/Tehran'}).format(new Date(value));
+ const dateLabel=(value:string)=>new Intl.DateTimeFormat(lang==='fa'?'fa-IR-u-ca-persian':'en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Asia/Tehran'}).format(new Date(value));
  function addNote(){
   const text=draft.trim();
   if(!text)return;
