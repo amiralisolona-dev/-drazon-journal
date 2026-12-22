@@ -13,7 +13,7 @@ export type Note=z.infer<typeof noteSchema>;
 export type Message=z.infer<typeof messageSchema>;
 export const emptyBackup:Backup={version:2,trades:[],notes:[],messages:[]};
 export const legacyKeys=['drazon_journal_daily_notes_history_v1','drazon_journal_daily_note_v1','drazon_journal_license_v1','drazon_journal_device_v1','drazon_journal_coach_history_v1'] as const;
-export function net(t:Trade){return t.exit===null?null:(t.exit-t.entry)*(t.direction==='buy'?1:-1)*t.volume*t.contract-t.fees;}
+export function net(t:Trade){return t.exit===null?null:(t.exit-t.entry)*(t.direction==='buy'?1:-1)*t.volume*t.contract;}
 export function metrics(trades:Trade[]){
  const closed=trades.filter(t=>t.exit!==null).sort((a,b)=>Date.parse(a.closedAt||a.openedAt)-Date.parse(b.closedAt||b.openedAt));
  const values=closed.map(t=>net(t)??0), wins=values.filter(v=>v>0),losses=values.filter(v=>v<0),profit=wins.reduce((a,b)=>a+b,0),loss=-losses.reduce((a,b)=>a+b,0);
