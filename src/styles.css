@@ -38,7 +38,7 @@ body{background:var(--background);color:var(--foreground)}
 .mobile-app-shell .discipline{background:#fff8f0}
 .mobile-app-shell .welcome-strip{background:linear-gradient(100deg,#fff,#fff3e6)}
 .mobile-app-shell .stat-card>strong{color:#242a30}
-@media(min-width:801px){.mobile-app-shell .content{padding:32px 34px 40px}.bottom-nav{max-width:620px;left:50%;right:auto;transform:translateX(-50%);border:1px solid #e8eaee;border-bottom:0;border-radius:18px 18px 0 0}.mobile-app-shell .main-area{padding-bottom:90px}}
+@media(min-width:801px){.mobile-app-shell .content{padding:32px 34px 40px}.bottom-nav{width:min(620px,calc(100% - 32px));max-width:620px;left:50%;right:auto;transform:translateX(-50%);border:1px solid #e8eaee;border-bottom:0;border-radius:18px 18px 0 0}.mobile-app-shell .main-area{padding-bottom:90px}}
 @media(max-width:600px){.mobile-app-shell .content{padding:19px 14px 28px}.mobile-app-shell .topbar{height:56px;padding-inline:16px}.bottom-nav{min-height:68px}.bottom-nav-item{font-size:9px}.bottom-nav-add>span{width:52px;height:52px}.mobile-app-shell .main-area{padding-bottom:calc(76px + env(safe-area-inset-bottom))}}
 
 /* Official brand mark and working theme switch */
@@ -155,7 +155,7 @@ body{background:var(--background);color:var(--foreground)}
 
 
 /* Dedicated conversational AI chat page */
-.bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+.bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr));width:100%;max-width:none;left:0;right:0;transform:none;border-radius:0}
 .coach-chat-page{width:100%;max-width:1100px;margin:0 auto}
 .coach-chat-page .report-coach-heading h1{font-size:23px;margin:7px 0}
 .coach-chat-page .report-coach-heading p{font-size:12px;line-height:1.9}
@@ -172,7 +172,7 @@ body{background:var(--background);color:var(--foreground)}
 .coach-chat-composer textarea{min-height:46px;max-height:180px;overflow-y:auto;line-height:1.9}
 .coach-chat-page .chat-disclaimer{font-size:9px;line-height:1.8}
 @media(max-width:600px){
- .bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding-inline:3px}
+ .bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding-inline:3px;width:100%;max-width:none;left:0;right:0;transform:none;border-radius:0}
  .bottom-nav-item{font-size:8px;gap:3px}
  .bottom-nav-item svg{width:19px;height:19px}
  .bottom-nav-add>span{width:45px;height:45px;border-radius:15px}
