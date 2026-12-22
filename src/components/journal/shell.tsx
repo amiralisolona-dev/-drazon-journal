@@ -1,5 +1,5 @@
 import {Link,useLocation} from '@tanstack/react-router';
-import {LayoutDashboard,BookOpen,ChartNoAxesCombined,Settings,Plus,Headset,MessageCircle} from 'lucide-react';
+import {LayoutDashboard,BookOpen,ChartNoAxesCombined,Settings,Plus,Headset,MessageCircle,Sparkles} from 'lucide-react';
 import {useState,type ReactNode} from 'react';
 import {useJournal} from './provider';
 import {TradeEditor} from './trade-editor';
@@ -27,6 +27,7 @@ export function JournalShell({children}:{children:ReactNode}){
   <nav className="bottom-nav" aria-label={t('ناوبری اصلی','Main navigation')}>
    <Link to="/" className={`bottom-nav-item ${path==='/'?'active':''}`}><LayoutDashboard/><span>{t('خانه','Home')}</span></Link>
    <Link to="/trades" className={`bottom-nav-item ${path==='/trades'?'active':''}`}><BookOpen/><span>{t('معاملات','Trades')}</span></Link>
+   <Link to="/coach" className={`bottom-nav-item ${path==='/coach'?'active':''}`}><Sparkles/><span>{t('مربی هوشمند','AI Coach')}</span></Link>
    <button className="bottom-nav-add" onClick={()=>setAdding(true)} aria-label={t('ثبت معامله','Add trade')}><span><Plus size={27}/></span><small>{t('ثبت معامله','Add trade')}</small></button>
    <Link to="/analytics" className={`bottom-nav-item ${path==='/analytics'?'active':''}`}><ChartNoAxesCombined/><span>{t('گزارش','Reports')}</span></Link>
    <Link to="/settings" className={`bottom-nav-item ${path==='/settings'?'active':''}`}><Settings/><span>{t('تنظیمات','Settings')}</span></Link>
