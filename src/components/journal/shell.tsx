@@ -18,7 +18,7 @@ export function JournalShell({children}:{children:ReactNode}){
   <aside className="sidebar legacy-sidebar" aria-hidden="true"/>
   <div className="main-area">
    <header className="topbar">
-    <div className="topbar-start"><img className="topbar-logo" src="/icon.svg?v=3" alt="DRAZON dragon mark"/><strong>DRAZON JOURNAL</strong></div>
+    <div className="topbar-start"><strong>DRAZON JOURNAL</strong></div>
     <div className="topbar-actions"><button className="language-btn" onClick={()=>setLang(lang==='fa'?'en':'fa')} aria-label={t('تغییر زبان','Change language')}><Globe size={16}/>{lang==='fa'?'EN':'فارسی'}</button></div>
    </header>
    <main className="content">{error&&<div role="alert" className="error-banner">{error}</div>}{!ready?<div className="panel empty"><p>{t('در حال خواندن ژورنال…','Loading journal…')}</p><Link to="/settings">{t('بازیابی و راهنما','Recovery & help')}</Link></div>:children}</main>
