@@ -112,6 +112,7 @@ export async function askCoach(args: {
   message: string;
   history: Array<{ role: "user" | "assistant"; content: string }>;
   context: unknown;
+  images?: Array<{label:string;dataUrl:string}>;
 }): Promise<string> {
   const license = getStoredLicense();
   if (!license) throw new Error("ابتدا کد مجوز را در بخش تنظیمات فعال کن.");
@@ -121,7 +122,8 @@ export async function askCoach(args: {
     message: args.message.trim(),
     history: args.history.slice(-12),
     context: args.context,
-  }, 45000);
+    images: args.images?.slice(0, 3) ?? [],
+  }, 60000);
   if (typeof result.answer !== "string" || !result.answer.trim()) {
     throw new Error("پاسخ معتبری از مربی دریافت نشد.");
   }
