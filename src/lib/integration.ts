@@ -115,11 +115,7 @@ export async function askCoach(args: {
   context: unknown;
   images?: Array<{label:string;dataUrl:string}>;
 }): Promise<string> {
-  const license = getStoredLicense();
-  if (!license) throw new Error("ابتدا کد مجوز را در بخش تنظیمات فعال کن.");
   const result = await postFunction<{ answer?: string }>(existingSupabase.coachFunction, {
-    code: license.code,
-    deviceId: getOrCreateDeviceId(),
     message: args.message.trim(),
     history: args.history.slice(-12),
     context: args.context,
