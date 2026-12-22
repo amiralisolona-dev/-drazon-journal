@@ -80,3 +80,42 @@ body{background:var(--background);color:var(--foreground)}
 @keyframes drazon-cursor-blink{to{visibility:hidden}}
 @media(max-width:600px){.home-welcome{min-height:245px;padding:27px 20px;margin:5px 0;border-radius:15px}.home-welcome-kicker{font-size:8px;margin-bottom:15px}.home-welcome h1{font-size:23px;margin-bottom:12px}.home-typewriter{font-size:12px;line-height:2.15;min-height:135px}}
 @media(prefers-reduced-motion:reduce){.typing-cursor{animation:none}}
+
+/* Home welcome and daily reflection journal */
+.home-page{display:flex;flex-direction:column;gap:18px}
+.home-welcome{min-height:230px}
+.home-typewriter{font-size:14px;line-height:2.2;color:var(--muted-foreground);white-space:pre-line;min-height:125px;max-width:760px}
+.daily-reflection{padding:24px 25px;margin-top:0;border-radius:17px}
+.daily-reflection-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.daily-reflection-kicker{display:block;color:var(--primary);font-family:Manrope,sans-serif;font-size:9px;font-weight:800;letter-spacing:1.4px;margin-bottom:8px}
+.daily-reflection-heading h2{font-size:16px;line-height:1.9;font-weight:750}
+.daily-reflection-mark{width:37px;height:37px;display:grid;place-items:center;flex:none;border-radius:12px;background:var(--gold-tint);color:var(--primary);font-size:20px}
+.daily-reflection-copy{margin:10px 0 18px;color:var(--muted-foreground);font-size:12px;line-height:2.1;max-width:760px}
+.daily-reflection-label{display:block;margin-bottom:7px;font-size:11px;font-weight:700}
+.daily-reflection-input{width:100%;min-height:88px;resize:vertical;line-height:2;background:var(--background);border:1px solid var(--border);border-radius:11px;padding:12px 14px;font-size:12px}
+.daily-reflection-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.daily-reflection-actions>span{font-size:10px;color:var(--muted-foreground)}
+.daily-reflection-actions .primary-btn{min-height:38px;padding:8px 16px}
+.daily-notes-history{border-top:1px solid var(--border);margin-top:22px;padding-top:17px}
+.daily-notes-history-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.daily-notes-history-head strong{font-size:12px}
+.daily-notes-history-head span{font-size:10px;color:var(--muted-foreground)}
+.daily-note-entry{padding:15px 16px;border:1px solid color-mix(in srgb,var(--primary) 23%,var(--border));border-radius:12px;background:var(--gold-tint)}
+.daily-note-entry p{font-size:13px;line-height:2.1;white-space:pre-wrap;overflow-wrap:anywhere}
+.daily-note-entry time{display:block;margin-top:11px;padding-top:9px;border-top:1px solid color-mix(in srgb,var(--primary) 16%,var(--border));font-size:10px;color:var(--muted-foreground)}
+.daily-note-empty{padding:17px 14px;border:1px dashed var(--border);border-radius:11px;color:var(--muted-foreground);font-size:11px;line-height:2;text-align:center}
+.daily-note-navigation{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.daily-note-navigation .secondary-btn{display:inline-flex;align-items:center;gap:5px;min-height:35px;padding:7px 12px;font-size:10px}
+@media(max-width:600px){
+ .home-page{gap:14px}
+ .home-welcome{min-height:245px;padding:25px 19px}
+ .home-typewriter{font-size:12px;line-height:2.15;min-height:135px}
+ .daily-reflection{padding:19px 16px;border-radius:14px}
+ .daily-reflection-heading h2{font-size:14px}
+ .daily-reflection-copy{font-size:11px;line-height:2;margin:9px 0 15px}
+ .daily-reflection-actions{align-items:flex-end}
+ .daily-reflection-actions>span{max-width:54%;font-size:9px;line-height:1.8}
+ .daily-reflection-actions .primary-btn{font-size:10px;padding:8px 12px}
+ .daily-note-entry{padding:13px}
+ .daily-note-entry p{font-size:12px}
+}
