@@ -1,5 +1,5 @@
 import {Link,useLocation} from '@tanstack/react-router';
-import {LayoutDashboard,BookOpen,ChartNoAxesCombined,Settings,Plus,Headset} from 'lucide-react';
+import {LayoutDashboard,BookOpen,ChartNoAxesCombined,Settings,Plus,Headset,MessageCircle} from 'lucide-react';
 import {useState,type ReactNode} from 'react';
 import {useJournal} from './provider';
 import {TradeEditor} from './trade-editor';
@@ -11,6 +11,7 @@ export function JournalShell({children}:{children:ReactNode}){
  const links=[
   {to:'/',icon:LayoutDashboard,fa:'خانه',en:'Home'},
   {to:'/trades',icon:BookOpen,fa:'معاملات',en:'Trades'},
+  {to:'/coach',icon:MessageCircle,fa:'چت',en:'Chat'},
   {to:'/analytics',icon:ChartNoAxesCombined,fa:'گزارش',en:'Reports'},
   {to:'/settings',icon:Settings,fa:'تنظیمات',en:'Settings'}
  ] as const;
