@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {Link} from '@tanstack/react-router';
 import {ArrowUpRight,ArrowDownRight,Plus,CalendarDays,TrendingUp,Target,Scale,Wallet,Sparkles,ChevronLeft,BookOpen,Activity,Download,SlidersHorizontal} from 'lucide-react';
 import {AreaChart,Area,CartesianGrid,XAxis,YAxis,Tooltip,ResponsiveContainer,BarChart,Bar,Cell} from 'recharts';
