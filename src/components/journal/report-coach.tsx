@@ -1,7 +1,8 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {AlertCircle,ArrowUpRight,LockKeyhole,RotateCcw,Send,ShieldCheck,Sparkles,Trash2,Image as ImageIcon} from 'lucide-react';
 import {useJournal} from './provider';
-import {metrics,money} from '@/lib/journal';
+import {metrics} from '@/lib/journal';
+const money=(n:number|null)=>n===null?'—':!Number.isFinite(n)?'∞':new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
 import {askCoach,getStoredLicense} from '@/lib/integration';
 
 export function ReportCoach(){
