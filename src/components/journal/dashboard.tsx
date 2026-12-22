@@ -11,13 +11,54 @@ export function Empty({fa,en}:{fa:string;en:string}){const {t}=useJournal();retu
 export function Equity({trades}:{trades:Trade[]}){const {t}=useJournal();const m=metrics(trades);return <div className="panel equity-panel"><div className="panel-header"><div><h2>{t('مسیر سرمایه','Equity curve')}</h2><p>{t('سود و زیان تجمعی معاملات بسته‌شده','Cumulative net P/L of closed trades')}</p></div><span className="pill"><span className="status-dot"/>{t('سود خالص','Net performance')}</span></div><div className="equity-head"><strong dir="ltr">${money(m.total)}</strong><span>{t('سود و زیان خالص','Total net P/L')}</span></div>{m.count?<div className="chart-wrap" dir="ltr"><ResponsiveContainer width="100%" height={235}><AreaChart data={[{date:'Start',equity:0,drawdown:0},...m.curve]} margin={{top:10,right:12,bottom:0,left:0}}><defs><linearGradient id="goldFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--primary)" stopOpacity={0.2}/><stop offset="100%" stopColor="var(--primary)" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="var(--border)" strokeDasharray="3 5" vertical={false}/><XAxis dataKey="date" tick={{fill:'var(--muted-foreground)',fontSize:10}} axisLine={false} tickLine={false}/><YAxis tick={{fill:'var(--muted-foreground)',fontSize:10}} axisLine={false} tickLine={false} width={55}/><Tooltip contentStyle={{background:'var(--card)',border:'1px solid var(--border)',borderRadius:10}} formatter={(v:number)=>[money(v),t('سود خالص','Net P/L')]}/><Area type="monotone" dataKey="equity" stroke="var(--primary)" strokeWidth={2} fill="url(#goldFill)"/></AreaChart></ResponsiveContainer></div>:<div className="empty-chart"><div className="chart-grid"/><TrendingUp size={30}/><strong>{t('مسیر تو از اولین معامله شروع می‌شود','Your journey starts with your first trade')}</strong><span>{t('بدون داده نمایشی؛ فقط عملکرد واقعی شما.','No sample data. Just your real performance.')}</span><div className="chart-axis" dir="ltr"><span>$0</span><span>—</span><span>—</span><span>—</span></div></div>}<div className="chart-footer"><span>{t('بر اساس معاملات ثبت‌شده','Based on your journal records')}</span><span>{m.count} {t('معامله بسته','closed trades')}</span></div></div>;}
 export function TradeTable({trades,compact=false}:{trades:Trade[];compact?:boolean}){const {t,deleteTrade}=useJournal();const [selected,setSelected]=useState<Trade|null>(null),[editing,setEditing]=useState<Trade|undefined>();return <>{!trades.length?<Empty fa="هنوز معامله‌ای ثبت نشده" en="Your journal is a blank canvas"/>:<div className="table-scroll"><table><thead><tr>{[t('نماد / بازار','Symbol / market'),t('جهت','Direction'),t('تاریخ','Date'),t('ستاپ','Setup'),t('سود و زیان','Net P/L'),t('وضعیت','Status'),t('عملیات','Actions')].map(s=><th key={s}>{s}</th>)}</tr></thead><tbody>{trades.slice().sort((a,b)=>Date.parse(b.openedAt)-Date.parse(a.openedAt)).slice(0,compact?5:trades.length).map(trade=><tr key={trade.id}><td><button className="symbol-button" onClick={()=>setSelected(trade)}><span className="symbol-icon">{trade.symbol.slice(0,1)}</span><span><strong dir="ltr">{trade.symbol}</strong><small>{trade.market}</small></span></button></td><td><span className={`direction ${trade.direction==='buy'?'positive':'negative'}`}>{trade.direction==='buy'?<ArrowUpRight size={14}/>:<ArrowDownRight size={14}/>} {trade.direction==='buy'?t('خرید','Buy'):t('فروش','Sell')}</span></td><td dir="ltr">{trade.openedAt.slice(0,10)}</td><td>{trade.setup||'—'}</td><td className={(net(trade)??0)>=0?'positive':'negative'} dir="ltr">{net(trade)===null?'—':`${(net(trade)??0)>0?'+':''}$${money(net(trade))}`}</td><td><span className="pill">{trade.exit===null?t('باز','Open'):t('بسته','Closed')}</span></td><td><div className="row-actions"><button onClick={()=>setEditing(trade)}>{t('ویرایش','Edit')}</button>{!compact&&<button className="negative" onClick={()=>{if(confirm(t('این معامله حذف شود؟','Delete this trade?')))deleteTrade(trade.id);}}>{t('حذف','Delete')}</button>}</div></td></tr>)}</tbody></table></div>}<TradeDetail trade={selected} onClose={()=>setSelected(null)} onEdit={v=>{setSelected(null);setEditing(v);}}/><TradeEditor open={!!editing} onClose={()=>setEditing(undefined)} {...(editing?{trade:editing}:{})}/></>;}
 export function Dashboard(){
- const {t}=useJournal();
- const message=t('سلام رفیق، خوش اومدی! 👋\n\nامیدوارم امروزت پر از تصمیم‌های درست و معاملات موفق باشه.\nیادت نره؛ مهم‌تر از سود کردن، پایبندی به برنامه و مدیریت درست ریسکه.\n\nامروز هم هوشمندانه معامله کن و یک قدم جلوتر باش.','Hey, welcome! 👋\n\nWishing you a day full of clear decisions and successful trades.\nRemember: sticking to your plan and managing risk matters more than making a profit.\n\nTrade smart today, and stay one step ahead.');
+ const {t,lang,data,saveNote}=useJournal();
+ const message=t('سلام رفیق، خوش اومدی! 👋\\n\\nامیدوارم امروزت پر از تصمیم‌های درست و معاملات موفق باشه.\\nیادت نره؛ مهم‌تر از سود کردن، پایبندی به برنامه و مدیریت درست ریسکه.\\n\\nامروز هم هوشمندانه معامله کن و یک قدم جلوتر باش.','Hey, welcome! 👋\\n\\nWishing you a day full of clear decisions and successful trades.\\nRemember: sticking to your plan and managing risk matters more than making a profit.\\n\\nTrade smart today, and stay one step ahead.');
  const [visible,setVisible]=useState('');
- useEffect(()=>{setVisible('');let i=0;const timer=window.setInterval(()=>{i+=1;setVisible(message.slice(0,i));if(i>=message.length)window.clearInterval(timer);},42);return()=>window.clearInterval(timer);},[message]);
- return <section className="home-welcome" aria-label={t('خوش‌آمدگویی','Welcome')}>
-  <div className="home-welcome-kicker">DRAZON JOURNAL <span>•</span> STAY AHEAD</div>
-  <p className="home-typewriter" aria-live="polite">{visible}<span className="typing-cursor" aria-hidden="true"/></p>
+ const [draft,setDraft]=useState('');
+ const sortedNotes=data.notes.slice().sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
+ const [activeNoteId,setActiveNoteId]=useState<string|null>(null);
+ useEffect(()=>{
+  const key='drazon_home_welcome_typed_v1';
+  try{if(localStorage.getItem(key)==='1'){setVisible(message);return;}localStorage.setItem(key,'1');}catch{}
+  let i=0;
+  const timer=window.setInterval(()=>{i+=1;setVisible(message.slice(0,i));if(i>=message.length)window.clearInterval(timer);},48);
+  return()=>window.clearInterval(timer);
+ },[message]);
+ const activeIndex=sortedNotes.findIndex(note=>note.id===activeNoteId);
+ const selectedNote=activeIndex>=0?sortedNotes[activeIndex]:sortedNotes[sortedNotes.length-1];
+ const dateLabel=(value:string)=>new Intl.DateTimeFormat(lang==='fa'?'fa-IR-u-ca-persian':'en-GB',{dateStyle:'full',timeStyle:'short',timeZone:'Asia/Tehran'}).format(new Date(value));
+ function addNote(){
+  const text=draft.trim();
+  if(!text)return;
+  const stamp=new Date().toISOString();
+  const note={id:stamp,date:stamp,text,mood:''};
+  if(saveNote(note)){setDraft('');setActiveNoteId(note.id);}
+ }
+ function moveNote(direction:-1|1){
+  if(!sortedNotes.length)return;
+  const index=activeIndex>=0?activeIndex:sortedNotes.length-1;
+  const next=Math.max(0,Math.min(sortedNotes.length-1,index+direction));
+  setActiveNoteId(sortedNotes[next]?.id??null);
+ }
+ return <section className="home-page" aria-label={t('خانه','Home')}>
+  <div className="home-welcome" aria-label={t('خوش‌آمدگویی','Welcome')}>
+   <p className="home-typewriter" aria-live="polite">{visible}<span className="typing-cursor" aria-hidden="true"/></p>
+  </div>
+  <section className="daily-reflection panel" aria-labelledby="daily-reflection-title">
+   <div className="daily-reflection-heading">
+    <div><span className="daily-reflection-kicker">{t('یادگاری امروز','A NOTE TO YOUR FUTURE SELF')}</span><h2 id="daily-reflection-title">{t('امروز چه جمله‌ای را برای آینده‌ات به یادگار می‌گذاری؟','What would you like your future self to remember about today?')}</h2></div>
+    <span className="daily-reflection-mark" aria-hidden="true">✦</span>
+   </div>
+   <p className="daily-reflection-copy">{t('گاهی یک جمله کوتاه می‌تواند یادآور مسیری باشد که طی کرده‌ای. یک جمله برای خودت بنویس؛ شاید بعدها همین چند کلمه به تو یادآوری کند از کجا شروع کردی و چقدر پیشرفت کرده‌ای.','A single sentence can capture a moment in your journey. Leave a note for your future self — a few words that may one day remind you where you started and how far you have come.')}</p>
+   <label className="daily-reflection-label" htmlFor="daily-reflection-input">{t('جمله امروزت را اینجا بنویس','Write your sentence here')}</label>
+   <textarea id="daily-reflection-input" className="daily-reflection-input" rows={3} maxLength={10000} value={draft} onChange={e=>setDraft(e.target.value)} placeholder={t('امروز می‌خواهم این را به خودم یادآوری کنم…','Today, I want to remind myself…')}/>
+   <div className="daily-reflection-actions"><span>{t('این نوشته فقط در ژورنال خودت ذخیره می‌شود.','This note is saved in your journal.')}</span><button className="primary-btn" onClick={addNote} disabled={!draft.trim()}>{t('ثبت جمله','Save sentence')}</button></div>
+   <div className="daily-notes-history">
+    <div className="daily-notes-history-head"><strong>{t('یادداشت‌های روزهای گذشته','Your previous notes')}</strong><span>{sortedNotes.length} {t('یادداشت','notes')}</span></div>
+    {selectedNote?<div className="daily-note-entry" key={selectedNote.id}><p>{selectedNote.text}</p><time dateTime={selectedNote.date}>{dateLabel(selectedNote.date)}</time></div>:<div className="daily-note-empty">{t('هنوز جمله‌ای ثبت نکرده‌ای. اولین یادگاری‌ات را همین امروز بنویس.','No notes yet. Write your first little reminder today.')}</div>}
+    <div className="daily-note-navigation"><button type="button" className="secondary-btn" onClick={()=>moveNote(-1)} disabled={!selectedNote||activeIndex<=0}>{t('قدیمی‌تر','Older')} <ChevronRight size={16}/></button><button type="button" className="secondary-btn" onClick={()=>moveNote(1)} disabled={!selectedNote||activeIndex<0||activeIndex>=sortedNotes.length-1}><ChevronLeft size={16}/> {t('جدیدتر','Newer')}</button></div>
+   </div>
+  </section>
  </section>;
 }
 export function Trades(){const {data,t}=useJournal();const [q,setQ]=useState(''),[status,setStatus]=useState('all');const rows=data.trades.filter(v=>`${v.symbol} ${v.setup} ${v.notes}`.toLowerCase().includes(q.toLowerCase())&&(status==='all'||(status==='open'?v.exit===null:v.exit!==null)));return <><PageHeading fa="دفتر معاملات" en="Trade journal" subfa="جزئیات را ثبت کن؛ از هر تصمیم یاد بگیر." suben="Record the details. Learn from every decision."/><div className="panel"><div className="panel-header"><input className="search" aria-label={t('جستجوی معاملات','Search trades')} placeholder={t('جستجوی نماد، ستاپ یا یادداشت…','Search symbol, setup or notes…')} value={q} onChange={e=>setQ(e.target.value)}/><div className="filter-choice"><Choice label={t('وضعیت','Status')} value={status} onChange={setStatus} options={[{value:'all',label:t('همه معاملات','All trades')},{value:'open',label:t('باز','Open')},{value:'closed',label:t('بسته','Closed')}]}/></div></div><TradeTable trades={rows}/></div></>;}
