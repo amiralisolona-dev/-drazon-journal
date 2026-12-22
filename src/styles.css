@@ -152,3 +152,35 @@ body{background:var(--background);color:var(--foreground)}
 }
 
 .report-coach-section{margin-top:30px}.report-coach-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 16px}.report-coach-heading h2{font-size:18px;margin:5px 0}.report-coach-heading p{font-size:11px;color:var(--muted-foreground);margin:0}.report-coach-heading .ai-icon{flex:0 0 auto}@media(max-width:720px){.report-coach-heading h2{font-size:16px}.coach-layout{grid-template-columns:minmax(0,1fr)}.chat-body{min-height:300px;max-height:520px;padding:20px 14px}.chat-composer{margin:0 12px}.context-panel{order:2}}
+
+
+/* Dedicated conversational AI chat page */
+.bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+.coach-chat-page{width:100%;max-width:1100px;margin:0 auto}
+.coach-chat-page .report-coach-heading h1{font-size:23px;margin:7px 0}
+.coach-chat-page .report-coach-heading p{font-size:12px;line-height:1.9}
+.coach-chat-full{min-height:calc(100dvh - 260px);display:flex;flex-direction:column}
+.chat-header-actions{display:flex;align-items:center;gap:8px}
+.chat-count{font-size:9px;color:var(--muted-foreground);white-space:nowrap}
+.coach-chat-body{min-height:300px;max-height:min(65dvh,760px);overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth}
+.coach-chat-body .chat-message{width:fit-content;max-width:min(88%,760px);padding:13px 16px;line-height:1.95}
+.coach-chat-body .chat-message.user{margin-inline-start:auto;background:var(--gold-tint);border-color:color-mix(in srgb,var(--primary) 22%,var(--border))}
+.coach-chat-body .chat-message.assistant{margin-inline-end:auto;background:var(--secondary)}
+.coach-chat-body .chat-message p{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;max-height:none;display:block;-webkit-line-clamp:unset;overflow:visible}
+.coach-chat-body .chat-pending{opacity:.75}
+.coach-chat-composer{margin:0 20px}
+.coach-chat-composer textarea{min-height:46px;max-height:180px;overflow-y:auto;line-height:1.9}
+.coach-chat-page .chat-disclaimer{font-size:9px;line-height:1.8}
+@media(max-width:600px){
+ .bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding-inline:3px}
+ .bottom-nav-item{font-size:8px;gap:3px}
+ .bottom-nav-item svg{width:19px;height:19px}
+ .bottom-nav-add>span{width:45px;height:45px;border-radius:15px}
+ .coach-chat-page .report-coach-heading h1{font-size:19px}
+ .coach-chat-page .report-coach-heading p{font-size:10px}
+ .coach-chat-full{min-height:calc(100dvh - 245px)}
+ .coach-chat-body{max-height:58dvh;min-height:280px;padding:17px 12px}
+ .coach-chat-body .chat-message{max-width:94%;font-size:12px;padding:11px 13px}
+ .coach-chat-composer{margin:0 10px}
+ .chat-count{font-size:8px}
+}
