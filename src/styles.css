@@ -102,6 +102,10 @@ body{background:var(--background);color:var(--foreground)}
 .daily-notes-history-head span{font-size:10px;color:var(--muted-foreground)}
 .daily-note-entry{padding:15px 16px;border:1px solid color-mix(in srgb,var(--primary) 23%,var(--border));border-radius:12px;background:var(--gold-tint)}
 .daily-note-entry p{font-size:13px;line-height:2.1;white-space:pre-wrap;overflow-wrap:anywhere}
+.daily-note-entry-top{display:flex;align-items:flex-start;gap:10px}
+.daily-note-entry-top p{flex:1;min-width:0;margin:0}
+.daily-note-delete{display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:28px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--muted-foreground);cursor:pointer;opacity:.8}
+.daily-note-delete:hover{color:var(--negative);border-color:var(--negative)}
 .daily-note-entry time{display:block;margin-top:11px;padding-top:9px;border-top:1px solid color-mix(in srgb,var(--primary) 16%,var(--border));font-size:10px;color:var(--muted-foreground)}
 .daily-note-empty{padding:17px 14px;border:1px dashed var(--border);border-radius:11px;color:var(--muted-foreground);font-size:11px;line-height:2;text-align:center}
 .daily-note-navigation{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
