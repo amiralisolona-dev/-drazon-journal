@@ -117,7 +117,7 @@ export async function askCoach(args: {
 }): Promise<string> {
   const result = await postFunction<{ answer?: string }>(existingSupabase.coachFunction, {
     message: args.message.trim(),
-    history: args.history.slice(-12),
+    history: args.history.slice(-20),
     context: args.context,
     images: args.images?.slice(0, 3) ?? [],
   }, 60000);
