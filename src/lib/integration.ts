@@ -47,7 +47,8 @@ async function postFunction<T>(name: string, body: unknown, timeout = 20000): Pr
         invalid_input: "اطلاعات ارسالی معتبر نیست.",
         license_invalid_or_expired: "کد مجوز نامعتبر یا منقضی شده است.",
         device_not_activated: "این دستگاه هنوز فعال نشده است.",
-        ai_busy: "مربی هوشمند موقتاً شلوغ است؛ کمی بعد دوباره تلاش کن.",
+        ai_busy: "سهمیه رایگان یا ظرفیت لحظه‌ای مربی تکمیل شده؛ کمی بعد دوباره تلاش کن.",
+        ai_provider_error: "سرویس هوشمند فعلاً پاسخ نمی‌دهد. کمی بعد دوباره تلاش کن.",
         server_not_configured: "تنظیمات سرویس هوشمند کامل نیست.",
       };
       throw new Error(messages[code] ?? code);
