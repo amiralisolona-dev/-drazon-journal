@@ -67,3 +67,16 @@ body{background:var(--background);color:var(--foreground)}
 .mobile-app-shell .topbar-support{margin-inline-start:auto;width:37px;height:37px;display:grid;place-items:center;flex:none;border:1px solid color-mix(in srgb,var(--primary) 36%,var(--border));border-radius:11px;background:var(--gold-tint);color:var(--primary);transition:background .18s ease,transform .18s ease}
 .mobile-app-shell .topbar-support:active{transform:scale(.95)}
 @media(max-width:600px){.mobile-app-shell .topbar-start{gap:4px}.mobile-app-shell .topbar-start .topbar-brand-copy strong{font-size:18px;letter-spacing:.9px}.mobile-app-shell .topbar-brand-copy span{font-size:7px;letter-spacing:2.2px;margin-top:3px}.mobile-app-shell .topbar-support{width:35px;height:35px}}
+
+
+/* Minimal home screen with a calm welcome typewriter */
+.home-welcome{min-height:230px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:34px 30px;margin:8px 0;border:1px solid color-mix(in srgb,var(--primary) 28%,var(--border));border-radius:18px;background:radial-gradient(ellipse at 92% 8%,color-mix(in srgb,var(--primary) 10%,transparent),transparent 58%),var(--card);box-shadow:0 12px 35px rgba(20,25,30,.045)}
+.home-welcome-kicker{font-family:Manrope,sans-serif;font-size:9px;letter-spacing:1.8px;font-weight:800;color:var(--primary);margin-bottom:18px;direction:ltr}
+.home-welcome-kicker span{padding:0 7px;opacity:.65}
+.home-welcome h1{font-size:clamp(23px,4vw,31px);font-weight:800;letter-spacing:-.5px;margin:0 0 15px;line-height:1.6}
+.home-welcome h1 span{font-size:.8em}
+.home-typewriter{font-size:14px;line-height:2.2;color:var(--muted-foreground);white-space:pre-line;min-height:125px;max-width:760px}
+.typing-cursor{display:inline-block;width:2px;height:1.1em;background:var(--primary);vertical-align:-.18em;margin-inline-start:3px;animation:drazon-cursor-blink .85s steps(2,start) infinite}
+@keyframes drazon-cursor-blink{to{visibility:hidden}}
+@media(max-width:600px){.home-welcome{min-height:245px;padding:27px 20px;margin:5px 0;border-radius:15px}.home-welcome-kicker{font-size:8px;margin-bottom:15px}.home-welcome h1{font-size:23px;margin-bottom:12px}.home-typewriter{font-size:12px;line-height:2.15;min-height:135px}}
+@media(prefers-reduced-motion:reduce){.typing-cursor{animation:none}}
