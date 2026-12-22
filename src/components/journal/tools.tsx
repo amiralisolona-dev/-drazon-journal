@@ -1,6 +1,6 @@
 import {useEffect,useState,type FormEvent} from 'react';
 import {Link} from '@tanstack/react-router';
-import {Sparkles,Send,Trash2,RotateCcw,ShieldCheck,Download,Upload,Smartphone,Languages,Palette,LockKeyhole,Database,NotebookPen,Check,ArrowUpRight,AlertCircle} from 'lucide-react';
+import {Sparkles,Send,Trash2,RotateCcw,ShieldCheck,Download,Upload,Smartphone,Languages,Palette,LockKeyhole,Database,NotebookPen,Check,ArrowUpRight} from 'lucide-react';
 import {useJournal} from './provider';
 import {PageHeading,money} from './dashboard';
 import {backupSchema,emptyBackup,downloadJson,legacyKeys,mergeBackup,messageSchema,noteSchema,metrics,type Backup} from '@/lib/journal';
