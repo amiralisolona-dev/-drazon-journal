@@ -58,10 +58,11 @@ jobs:
       - name: Verify local app entry point
         run: |
           test -s .output/public/index.html
-          if grep -R "drazon-journal-web.drazontrading-e52.workers.dev" .output/public; then
-            echo "Android bundle unexpectedly references the live website"
+          if grep -Eq 'server:[[:space:]]*\{[^}]*url:' capacitor.config.json; then
+            echo "Capacitor must not load the live website through server.url"
             exit 1
           fi
+          echo "Local Android web entry point verified; external API endpoints may remain for online features."
 
       - name: Generate Android project
         run: npx cap add android
