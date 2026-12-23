@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {AlertCircle,ArrowDown,LockKeyhole,RotateCcw,Send,Sparkles,Trash2} from 'lucide-react';
 import {useJournal} from './provider';
+import {validateStoredLicense} from '@/lib/integration';
 import {metrics} from '@/lib/journal';
 import {askCoach} from '@/lib/integration';
 
@@ -41,6 +42,7 @@ export function ReportCoach(){
   setError('');
   setSending(true);
   const isRetry=Boolean(retryText);
+  try{await validateStoredLicense();}catch(err){setError(err instanceof Error?err.message:t('برای ارسال پیام ابتدا لایسنس را در تنظیمات فعال کن.','Activate your license in Settings before sending messages.'));return;}
   const userMessage={role:'user' as const,content:question};
   const lastSaved=data.messages[data.messages.length-1];
   const baseMessages=isRetry&&lastSaved?.role==='user'&&lastSaved.content===question?data.messages.slice(-500,-1):data.messages.slice(-499);
@@ -83,7 +85,7 @@ export function ReportCoach(){
    </div>
    {showScrollToBottom&&<button className="chat-scroll-bottom" type="button" onClick={scrollToLatest} aria-label={t("رفتن به آخر گفتگو","Go to latest message")} title={t("رفتن به آخر گفتگو","Go to latest message")}><ArrowDown size={19}/></button>}
    </div>
-   <div className="connection-notice"><LockKeyhole size={14}/>{t('گفتگو روی همین دستگاه ذخیره می‌شود • بدون نیاز به لایسنس','Chat is stored on this device • no license required')}</div>
+   <div className="connection-notice"><LockKeyhole size={14}/>{t('برای ارسال پیام، لایسنس معتبر لازم است','A valid license is required to send messages')}</div>
    <form className="chat-composer coach-chat-composer" onSubmit={send}><textarea aria-label={t('پیام خود را بنویس','Write a message')} value={input} onChange={e=>setInput(e.target.value)} placeholder={t('پیامت رو اینجا بنویس…','Write your message…')} rows={2}/><button className="primary-btn" type="submit" disabled={!input.trim()||sending} aria-label={t('ارسال پیام','Send message')}><Send size={18}/></button></form>
    <p className="chat-disclaimer">{t('پاسخ‌های معاملاتی برای کمک به تصمیم‌گیری هستند و تضمین سود یا سیگنال قطعی نیستند.','Trading responses are informational and do not guarantee profits or certain signals.')}</p>
   </div>
