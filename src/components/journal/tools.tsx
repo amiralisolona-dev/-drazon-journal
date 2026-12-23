@@ -35,7 +35,7 @@ export function SettingsPage(){
  const [licenseCode,setLicenseCode]=useState(''),[licenseInfo,setLicenseInfo]=useState(getStoredLicense),[activating,setActivating]=useState(false);
  async function submitLicense(e:FormEvent){e.preventDefault();setActivating(true);setError('');setNotice('');try{await activateLicense(licenseCode);setLicenseInfo(getStoredLicense());setLicenseCode('');setNotice(t('لایسنس با موفقیت روی این دستگاه فعال شد.','License successfully activated on this device.'));}catch(err){setError(err instanceof Error?err.message:t('فعال‌سازی لایسنس انجام نشد.','License activation failed.'));}finally{setActivating(false);}}
  async function importFile(file:File|undefined){
-  if(!file)return;setError('');setNotice('');
+  if(!file)return;setError('');setNotice('');try{await validateStoredLicense();}catch(err){setError(err instanceof Error?err.message:t('برای بازیابی اطلاعات ابتدا لایسنس را فعال کن.','Activate your license before restoring data.'));return;}
   if(file.size>25000000){setError(t('فایل بیش از ۲۵ مگابایت است.','File exceeds 25 MB.'));return;}
   try{setPending(backupSchema.parse(JSON.parse(await file.text())));}
   catch{setError(t('فایل معتبر نسخه ۲ نیست. هیچ داده‌ای تغییر نکرد.','Not a valid v2 backup. No data has changed.'));}
