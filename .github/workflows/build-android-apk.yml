@@ -57,7 +57,7 @@ jobs:
 
       - name: Verify local app entry point
         run: |
-          test -s .output/public/index.html
+          test -s dist/client/index.html
           if grep -Eq 'server:[[:space:]]*\{[^}]*url:' capacitor.config.json; then
             echo "Capacitor must not load the live website through server.url"
             exit 1
