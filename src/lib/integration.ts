@@ -45,7 +45,7 @@ async function postFunction<T>(name: string, body: unknown, timeout = 20000): Pr
       const code = typeof payload.error === "string" ? payload.error : `HTTP ${response.status}`;
       const messages: Record<string, string> = {
         invalid_input: "اطلاعات ارسالی معتبر نیست.",
-        license_invalid_or_expired: "کد مجوز نامعتبر یا منقضی شده است.",
+        license_invalid_or_expired: "کد لایسنس نامعتبر، غیرفعال یا منقضی شده است.",
         device_not_activated: "این دستگاه هنوز فعال نشده است.",
         device_limit_reached: "ظرفیت فعال‌سازی این لایسنس روی دو دستگاه تکمیل شده است.",
         ai_busy: "مربی در این لحظه به‌خاطر شلوغی سرویس نمی‌تواند پاسخ بدهد. لطفاً حدود ۱۵ تا ۳۰ ثانیه صبر کن و دوباره تلاش کن.",
