@@ -6,6 +6,7 @@ on:
     branches: [drazon-journal-web]
     paths:
       - ".github/workflows/build-android-apk.yml"
+      - "assets/drazon-dragon-icon.png"
   workflow_dispatch:
     inputs:
       version:
@@ -76,8 +77,6 @@ jobs:
           sudo apt-get install -y imagemagick
           mkdir -p /tmp/drazon-icons
           cp assets/drazon-dragon-icon.png /tmp/drazon-source.png
-          # Keep the original gold dragon only: transparent background, no ring, no wordmark.
-          # The dragon artwork is already padded inside the 512px canvas for Android's adaptive-icon safe zone.
           convert /tmp/drazon-source.png -resize 432x432 /tmp/drazon-icons/icon.png
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             case "$density" in
@@ -127,8 +126,8 @@ jobs:
           import os, re
           p = "android/app/build.gradle"
           s = open(p, encoding="utf-8").read()
-          s, n1 = re.subn(r'versionCode\s*(?:=\s*)?\d+', f'versionCode {os.environ["BUILD_NUMBER"]}', s, count=1)
-          s, n2 = re.subn(r'versionName\s*(?:=\s*)?"[^"]+"', f'versionName "{os.environ["RELEASE_VERSION"]}"', s, count=1)
+          s, n1 = re.subn(r'versionCode\\s*(?:=\\s*)?\\d+', f'versionCode {os.environ["BUILD_NUMBER"]}', s, count=1)
+          s, n2 = re.subn(r'versionName\\s*(?:=\\s*)?"[^"]+"', f'versionName "{os.environ["RELEASE_VERSION"]}"', s, count=1)
           if n1 != 1 or n2 != 1:
               raise SystemExit("Could not safely set Android versionCode/versionName")
           s += """
@@ -166,8 +165,8 @@ jobs:
       - name: Publish stable download release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-v${{ inputs.version || '1.0.1' }}
-          name: DRAZON JOURNAL Android v${{ inputs.version || '1.0.1' }}
+          tag_name: android-v${{ inputs.version || '1.0.2' }}
+          name: DRAZON JOURNAL Android v${{ inputs.version || '1.0.2' }}
           target_commitish: drazon-journal-web
           files: DRAZON-JOURNAL.apk
           overwrite_files: true
