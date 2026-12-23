@@ -198,3 +198,33 @@ body{background:var(--background);color:var(--foreground)}
  .bottom-nav-ai-icon{width:43px;height:40px;border-radius:13px}
  .bottom-nav-ai>span:last-child{font-size:8px}
 }
+
+
+/* Faster-feeling navigation and a full-height messenger-style DRAZON AI screen */
+.bottom-nav-item{transition:background-color .16s ease,color .16s ease,transform .16s ease;will-change:background-color}
+.bottom-nav-item:active{transform:scale(.96)}
+.main-area{min-width:0}
+.coach-chat-page{max-width:1380px;display:flex;flex-direction:column;min-height:calc(100dvh - 145px)}
+.coach-chat-full{flex:1;min-height:0;height:calc(100dvh - 255px);display:flex;flex-direction:column}
+.coach-chat-body{flex:1;min-height:280px;max-height:none;overscroll-behavior:contain;scrollbar-gutter:stable}
+.coach-chat-composer{position:sticky;bottom:0;background:var(--card);padding:10px 0 4px;z-index:2}
+.coach-chat-composer .primary-btn{min-width:48px;min-height:48px}
+.typing-indicator{display:flex;align-items:center;gap:5px;padding:8px 2px 3px;min-height:26px}
+.typing-indicator i{display:block;width:7px;height:7px;border-radius:50%;background:var(--muted-foreground);animation:drazonTyping 1.15s infinite ease-in-out}
+.typing-indicator i:nth-child(2){animation-delay:.16s}
+.typing-indicator i:nth-child(3){animation-delay:.32s}
+@keyframes drazonTyping{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+@media(max-width:600px){
+ .content:has(.coach-chat-page){padding:12px 10px 8px}
+ .coach-chat-page{min-height:calc(100dvh - 135px)}
+ .coach-chat-page .report-coach-heading{margin:0 3px 10px;gap:8px}
+ .coach-chat-page .report-coach-heading h1{font-size:17px;margin:2px 0}
+ .coach-chat-page .report-coach-heading p{font-size:9px}
+ .coach-chat-full{height:calc(100dvh - 205px);min-height:430px;border-radius:14px}
+ .coach-chat-full>.panel-header{padding:12px 13px}
+ .coach-chat-body{min-height:0;max-height:none;padding:14px 11px}
+ .coach-chat-composer{margin:0 9px;padding-top:8px}
+ .coach-chat-composer textarea{min-height:46px}
+ .coach-chat-page .connection-notice{font-size:8px;padding:8px 10px}
+ .coach-chat-page .chat-disclaimer{padding:0 10px 8px}
+}
