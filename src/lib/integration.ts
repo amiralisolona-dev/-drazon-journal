@@ -120,7 +120,7 @@ export async function validateStoredLicense(): Promise<ActivationResult> {
 }
 
 export async function createWebLicenseLink(code: string): Promise<{ webUrl: string; expiresAt: string }> {
-  return postFunction("journal-license-web-link", {
+  return postFunction<{ valid: true; webUrl: string; expiresAt: string }>("journal-license-web-link", {
     code: code.trim(),
     deviceId: getOrCreateDeviceId(),
   });
