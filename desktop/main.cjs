@@ -18,6 +18,11 @@ function createWindow() {
       sandbox: true
     }
   });
+  win.webContents.on("did-fail-load", (_event, errorCode, _description, validatedURL, isMainFrame) => {
+    if (isMainFrame && errorCode !== -3 && validatedURL.startsWith(APP_URL)) {
+      win.loadFile(require("path").join(__dirname, "offline.html"));
+    }
+  });
   win.loadURL(APP_URL);
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith("https://") || url.startsWith("http://")) shell.openExternal(url);
