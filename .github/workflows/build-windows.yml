@@ -24,8 +24,8 @@ jobs:
       - name: Publish installer
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: windows-v1.0.0
-          name: DRAZON JOURNAL Windows v1.0.0
+          tag_name: windows-v1.0.1
+          name: DRAZON JOURNAL Windows v1.0.1
           target_commitish: drazon-journal-web
           files: dist-installers/*.exe
           overwrite_files: true
