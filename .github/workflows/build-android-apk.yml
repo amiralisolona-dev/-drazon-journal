@@ -11,7 +11,7 @@ on:
       version:
         description: Release version
         required: true
-        default: "1.0.3"
+        default: "1.0.4"
         type: string
 permissions:
   contents: write
@@ -67,14 +67,23 @@ jobs:
           cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-            <background android:drawable="@android:color/transparent"/>
+            <background android:drawable="@color/drazon_icon_background"/>
             <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
           </adaptive-icon>
           XML
           cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          mkdir -p android/app/src/main/res/values
+          cat > android/app/src/main/res/values/drazon_icon_colors.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+            <color name="drazon_icon_background">#000000</color>
+          </resources>
+          XML
+          sed -i 's|android:icon="@[^"]*"|android:icon="@mipmap/ic_launcher"|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|android:roundIcon="@[^"]*"|android:roundIcon="@mipmap/ic_launcher_round"|' android/app/src/main/AndroidManifest.xml
       - name: Set Android version
         env:
-          RELEASE_VERSION: ${{ inputs.version || '1.0.3' }}
+          RELEASE_VERSION: ${{ inputs.version || '1.0.4' }}
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
           python3 - <<'PY'
@@ -94,8 +103,8 @@ jobs:
       - name: Publish APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-v${{ inputs.version || '1.0.3' }}
-          name: DRAZON JOURNAL Android v${{ inputs.version || '1.0.3' }}
+          tag_name: android-v${{ inputs.version || '1.0.4' }}
+          name: DRAZON JOURNAL Android v${{ inputs.version || '1.0.4' }}
           target_commitish: drazon-journal-web
           files: DRAZON-JOURNAL.apk
           overwrite_files: true
