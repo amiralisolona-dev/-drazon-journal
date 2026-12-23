@@ -1,5 +1,5 @@
 name: Build and publish DRAZON JOURNAL Android APK
-# v1.0.1 official dragon icon release
+# v1.0.2 transparent dragon emblem and optimized Android adaptive icon
 
 on:
   push:
@@ -11,7 +11,7 @@ on:
       version:
         description: "Release version (example: 1.0.0)"
         required: true
-        default: "1.0.1"
+        default: "1.0.2"
         type: string
 
 permissions:
@@ -75,8 +75,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick
           mkdir -p /tmp/drazon-icons
-          base64 --decode assets/drazon-journal-logo.jpg.b64 > /tmp/drazon-source.jpg
-          convert /tmp/drazon-source.jpg -resize 432x432^ -gravity center -extent 432x432 /tmp/drazon-icons/icon.png
+          base64 --decode assets/drazon-dragon-icon.png > /tmp/drazon-source.png
+          # Keep the original gold dragon only: transparent background, no ring, no wordmark.
+          # The dragon artwork is already padded inside the 512px canvas for Android's adaptive-icon safe zone.
+          convert /tmp/drazon-source.png -resize 432x432 /tmp/drazon-icons/icon.png
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             case "$density" in
               mdpi) size=48; adaptive=108 ;;
@@ -91,10 +93,25 @@ jobs:
             convert /tmp/drazon-icons/icon.png -resize ${size}x${size} "$dir/ic_launcher_round.png"
             convert /tmp/drazon-icons/icon.png -resize ${adaptive}x${adaptive} "$dir/ic_launcher_foreground.png"
           done
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26
+          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@android:color/transparent" />
+              <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+          </adaptive-icon>
+          XML
+          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@android:color/transparent" />
+              <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+          </adaptive-icon>
+          XML
 
       - name: Set Android version and release signing
         env:
-          RELEASE_VERSION: ${{ inputs.version || '1.0.1' }}
+          RELEASE_VERSION: ${{ inputs.version || '1.0.2' }}
           BUILD_NUMBER: ${{ github.run_number }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
