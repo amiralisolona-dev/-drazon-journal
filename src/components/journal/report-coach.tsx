@@ -29,9 +29,11 @@ export function ReportCoach(){
  const [sending,setSending]=useState(false);
  const [retryMessage,setRetryMessage]=useState('');
  const [showScrollToBottom,setShowScrollToBottom]=useState(false);
+ const [licenseActive,setLicenseActive]=useState(false);
  const bodyRef=useRef<HTMLDivElement>(null);
  const m=metrics(data.trades);
  const visibleMessages=data.messages.slice(-40);
+ useEffect(()=>{void validateStoredLicense().then(()=>setLicenseActive(true)).catch(()=>setLicenseActive(false));},[]);
  useEffect(()=>{const el=bodyRef.current;if(el){el.scrollTo({top:el.scrollHeight,behavior:'smooth'});setShowScrollToBottom(false);}},[data.messages,sending,error]);
  function handleChatScroll(){const el=bodyRef.current;if(!el)return;setShowScrollToBottom(el.scrollHeight-el.scrollTop-el.clientHeight>120);}
  function scrollToLatest(){const el=bodyRef.current;if(!el)return;el.scrollTo({top:el.scrollHeight,behavior:'smooth'});setShowScrollToBottom(false);}
@@ -42,7 +44,7 @@ export function ReportCoach(){
   setError('');
   setSending(true);
   const isRetry=Boolean(retryText);
-  try{await validateStoredLicense();}catch(err){setError(err instanceof Error?err.message:t('برای ارسال پیام ابتدا لایسنس را در تنظیمات فعال کن.','Activate your license in Settings before sending messages.'));setSending(false);return;}
+  try{await validateStoredLicense();setLicenseActive(true);}catch(err){setLicenseActive(false);setError(err instanceof Error?err.message:t('برای ارسال پیام ابتدا لایسنس را در تنظیمات فعال کن.','Activate your license in Settings before sending messages.'));setSending(false);return;}
   const userMessage={role:'user' as const,content:question};
   const lastSaved=data.messages[data.messages.length-1];
   const baseMessages=isRetry&&lastSaved?.role==='user'&&lastSaved.content===question?data.messages.slice(-500,-1):data.messages.slice(-499);
@@ -85,7 +87,7 @@ export function ReportCoach(){
    </div>
    {showScrollToBottom&&<button className="chat-scroll-bottom" type="button" onClick={scrollToLatest} aria-label={t("رفتن به آخر گفتگو","Go to latest message")} title={t("رفتن به آخر گفتگو","Go to latest message")}><ArrowDown size={19}/></button>}
    </div>
-   <div className="connection-notice"><LockKeyhole size={14}/>{t('برای ارسال پیام، لایسنس معتبر لازم است','A valid license is required to send messages')}</div>
+   <div className="connection-notice"><LockKeyhole size={14}/>{licenseActive?t('لایسنس فعال است • ارسال پیام مجاز است','License active • messaging enabled'):t('برای ارسال پیام، لایسنس معتبر لازم است','A valid license is required to send messages')}</div>
    <form className="chat-composer coach-chat-composer" onSubmit={send}><textarea aria-label={t('پیام خود را بنویس','Write a message')} value={input} onChange={e=>setInput(e.target.value)} placeholder={t('پیامت رو اینجا بنویس…','Write your message…')} rows={2}/><button className="primary-btn" type="submit" disabled={!input.trim()||sending} aria-label={t('ارسال پیام','Send message')}><Send size={18}/></button></form>
    <p className="chat-disclaimer">{t('پاسخ‌های معاملاتی برای کمک به تصمیم‌گیری هستند و تضمین سود یا سیگنال قطعی نیستند.','Trading responses are informational and do not guarantee profits or certain signals.')}</p>
   </div>
