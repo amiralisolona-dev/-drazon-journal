@@ -14,6 +14,7 @@ const DEVICE_KEY = "drazon_journal_device_id_v1";
 const LICENSE_KEY = "drazon_journal_license_code_v1";
 const LICENSE_INFO_KEY = "drazon_journal_license_info_v1";
 const WEB_SESSION_KEY = "drazon_journal_web_session_v1";
+const WEB_REQUEST_KEY = "drazon_journal_web_request_v1";
 
 export type ActivationResult = {
   valid: true;
@@ -21,6 +22,7 @@ export type ActivationResult = {
   maxDevices?: number;
   expiresAt?: string | null;
   sessionToken?: string;
+  pending?: boolean;
 };
 
 export type StoredLicense = {
@@ -129,14 +131,29 @@ export async function createWebLicenseLink(code: string): Promise<{ webUrl: stri
 }
 
 export async function redeemWebLicenseLink(token: string): Promise<ActivationResult> {
-  const result = await postFunction<ActivationResult>("journal-license-web-redeem", {
+  const result = await postFunction<{ pending?: boolean; requestToken?: string }>("journal-license-web-redeem", {
     token,
     deviceId: getOrCreateDeviceId(),
   });
-  if (result.valid !== true || typeof result.sessionToken !== "string") {
+  if (result.pending !== true || typeof result.requestToken !== "string") {
     throw new Error("لینک فعال‌سازی معتبر نیست یا قبلاً استفاده شده است.");
   }
-  localStorage.removeItem(LICENSE_KEY);
+  localStorage.setItem(WEB_REQUEST_KEY, result.requestToken);
+  return { valid: true, pending: true };
+}
+
+export async function checkWebLicenseApproval(): Promise<ActivationResult> {
+  const requestToken = localStorage.getItem(WEB_REQUEST_KEY);
+  if (!requestToken) throw new Error("درخواست اتصال نسخه وب پیدا نشد.");
+  const result = await postFunction<ActivationResult>("journal-license-web-redeem", {
+    requestToken,
+    deviceId: getOrCreateDeviceId(),
+  });
+  if (result.pending) return result;
+  if (result.valid !== true || typeof result.sessionToken !== "string") {
+    throw new Error("تأیید اتصال نسخه وب معتبر نیست.");
+  }
+  localStorage.removeItem(WEB_REQUEST_KEY);
   localStorage.setItem(WEB_SESSION_KEY, result.sessionToken);
   localStorage.setItem(LICENSE_INFO_KEY, JSON.stringify({
     activatedAt: new Date().toISOString(),
@@ -144,6 +161,29 @@ export async function redeemWebLicenseLink(token: string): Promise<ActivationRes
     expiresAt: result.expiresAt,
   }));
   return result;
+}
+
+export type PendingWebLicenseRequest = { id: string; device_label: string; created_at: string; expires_at: string };
+
+export async function listPendingWebLicenseRequests(): Promise<PendingWebLicenseRequest[]> {
+  const stored = getStoredLicense();
+  if (!stored?.code) return [];
+  const result = await postFunction<{ requests: PendingWebLicenseRequest[] }>("journal-license-web-requests", {
+    code: stored.code,
+    deviceId: getOrCreateDeviceId(),
+  });
+  return result.requests ?? [];
+}
+
+export async function respondToWebLicenseRequest(requestId: string, approve: boolean): Promise<void> {
+  const stored = getStoredLicense();
+  if (!stored?.code) throw new Error("برای تأیید اتصال، ابتدا لایسنس را فعال کن.");
+  await postFunction("journal-license-web-respond", {
+    code: stored.code,
+    deviceId: getOrCreateDeviceId(),
+    requestId,
+    approve,
+  });
 }
 
 export async function activateLicense(code: string): Promise<ActivationResult> {
