@@ -428,3 +428,6 @@ html[data-drazon-splash-active="true"],html[data-drazon-splash-active="true"] bo
  .market-candle.c6,.market-candle.c11,.market-candle.c12{animation-delay:.9s!important}
 }
 @keyframes candle-float{0%{transform:translateY(12px) scaleY(.88);opacity:.28}50%{opacity:.62}100%{transform:translateY(-13px) scaleY(1.08);opacity:.5}}
+
+.drazon-network-retry{margin-top:14px;min-height:34px;padding:7px 20px;border:1px solid color-mix(in srgb,var(--primary) 55%,var(--border));border-radius:7px;background:color-mix(in srgb,var(--primary) 12%,var(--background));color:var(--primary);font-family:'Vazirmatn','Manrope',sans-serif;font-size:11px;font-weight:600;cursor:pointer;opacity:0;animation:drazon-copy-arrive .5s ease .15s forwards}
+.drazon-network-retry:active{transform:scale(.97)}
