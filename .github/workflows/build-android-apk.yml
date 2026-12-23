@@ -44,9 +44,9 @@ jobs:
       - name: Build the Android offline SPA
         run: |
           DRAZON_ANDROID_BUILD=1 npm run build
-          test -f .output/public/index.html
+          test -f dist/client/index.html
           mkdir -p www
-          cp -a .output/public/. www/
+          cp -a dist/client/. www/
       - name: Copy local offline fallback
         run: cp public/offline.html www/offline.html
       - name: Install Capacitor Android
@@ -130,8 +130,8 @@ jobs:
           import os,re
           p="android/app/build.gradle"
           s=open(p,encoding="utf-8").read()
-          s,n1=re.subn(r'versionCode\s*(?:=\s*)?\d+',f'versionCode {os.environ["BUILD_NUMBER"]}',s,count=1)
-          s,n2=re.subn(r'versionName\s*(?:=\s*)?"[^"]+"',f'versionName "{os.environ["RELEASE_VERSION"]}"',s,count=1)
+          s,n1=re.subn(r'versionCode\\s*(?:=\\s*)?\\d+',f'versionCode {os.environ["BUILD_NUMBER"]}',s,count=1)
+          s,n2=re.subn(r'versionName\\s*(?:=\\s*)?"[^"]+"',f'versionName "{os.environ["RELEASE_VERSION"]}"',s,count=1)
           if n1 != 1 or n2 != 1: raise SystemExit("Could not set Android version")
           open(p,"w",encoding="utf-8").write(s)
           PY
