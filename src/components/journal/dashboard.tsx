@@ -5,6 +5,7 @@ import {AreaChart,Area,CartesianGrid,XAxis,YAxis,Tooltip,ResponsiveContainer} fr
 import {useJournal} from './provider';
 import {metrics,net,downloadJson,type Trade} from '@/lib/journal';
 import {TradeEditor,TradeDetail} from './trade-editor';
+import {validateStoredLicense} from '@/lib/integration';
 export function money(n:number|null){return n===null?'—':!Number.isFinite(n)?'∞':new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);}
 export function PageHeading({fa,en,subfa,suben,action=true}:{fa:string;en:string;subfa:string;suben:string;action?:boolean}){const {t,lang}=useJournal();const [open,setOpen]=useState(false);return <><div className="page-heading"><div><div className="eyebrow">DRAZON JOURNAL <span> / </span> YOUR TRADING EDGE</div><h1>{t(fa,en)}</h1><p>{t(subfa,suben)}</p></div><div className="heading-actions"><span className="date-label"><CalendarDays size={16}/>{new Intl.DateTimeFormat(lang==='fa'?'fa-IR':'en-GB',{month:'long',day:'numeric',year:'numeric'}).format(new Date())}</span>{action&&<button className="primary-btn" onClick={()=>setOpen(true)}><Plus size={17}/>{t('معامله جدید','New trade')}</button>}</div></div><TradeEditor open={open} onClose={()=>setOpen(false)}/></>;}
 export function Empty({fa,en}:{fa:string;en:string}){const {t}=useJournal();return <div className="empty"><div className="empty-icon"><Activity size={24}/></div><strong>{t(fa,en)}</strong><p>{t('با ثبت اولین معامله، مسیر رشدت را ببین.','Log your first trade to see your progress take shape.')}</p></div>;}
@@ -28,7 +29,8 @@ export function Dashboard(){
  const selectedIndex=activeIndex>=0?activeIndex:sortedNotes.length-1;
  const selectedNote=sortedNotes[selectedIndex];
  const dateLabel=(value:string)=>new Intl.DateTimeFormat(lang==='fa'?'fa-IR-u-ca-persian':'en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Asia/Tehran'}).format(new Date(value));
- function addNote(){
+ async function addNote(){
+  try{await validateStoredLicense();}catch(err){alert(err instanceof Error?err.message:t('برای ثبت یادداشت ابتدا لایسنس را فعال کن.','Activate your license before saving a note.'));return;}
   const text=draft.trim();
   if(!text)return;
   const stamp=new Date().toISOString();
