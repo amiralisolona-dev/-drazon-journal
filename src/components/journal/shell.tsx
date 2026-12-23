@@ -11,8 +11,12 @@ export function JournalShell({children}:{children:ReactNode}){
  const [showSplash,setShowSplash]=useState(true);
  const [leavingSplash,setLeavingSplash]=useState(false);
  useEffect(()=>{
-  const leave=window.setTimeout(()=>setLeavingSplash(true),5300);
-  const finish=window.setTimeout(()=>setShowSplash(false),5650);
+  const leave=window.setTimeout(()=>setLeavingSplash(true),9650);
+  const finish=window.setTimeout(()=>{
+   document.documentElement.dataset['drazonSplashComplete']='true';
+   window.dispatchEvent(new Event('drazon-splash-complete'));
+   setShowSplash(false);
+  },10000);
   return ()=>{window.clearTimeout(leave);window.clearTimeout(finish);};
  },[]);
  return <div className="app-shell mobile-app-shell">
