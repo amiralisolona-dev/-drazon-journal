@@ -155,7 +155,7 @@ body{background:var(--background);color:var(--foreground)}
 
 
 /* Dedicated conversational AI chat page */
-.bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr));width:100%;max-width:none;left:0;right:0;transform:none;border-radius:0}
+.bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:none;left:0;right:0;transform:none;border-radius:0}
 .coach-chat-page{width:100%;max-width:1100px;margin:0 auto}
 .coach-chat-page .report-coach-heading h1{font-size:23px;margin:7px 0}
 .coach-chat-page .report-coach-heading p{font-size:12px;line-height:1.9}
@@ -172,7 +172,7 @@ body{background:var(--background);color:var(--foreground)}
 .coach-chat-composer textarea{min-height:46px;max-height:180px;overflow-y:auto;line-height:1.9}
 .coach-chat-page .chat-disclaimer{font-size:9px;line-height:1.8}
 @media(max-width:600px){
- .bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding-inline:3px;width:100%;max-width:none;left:0;right:0;transform:none;border-radius:0}
+ .bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding-inline:8px;width:100%;max-width:none;left:0;right:0;transform:none;border-radius:0}
  .bottom-nav-item{font-size:8px;gap:3px}
  .bottom-nav-item svg{width:19px;height:19px}
  .bottom-nav-add>span{width:45px;height:45px;border-radius:15px}
@@ -183,4 +183,18 @@ body{background:var(--background);color:var(--foreground)}
  .coach-chat-body .chat-message{max-width:94%;font-size:12px;padding:11px 13px}
  .coach-chat-composer{margin:0 10px}
  .chat-count{font-size:8px}
+}
+
+
+/* Symmetric five-item navigation with DRAZON AI as the centered primary destination */
+.bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+.bottom-nav-ai{gap:3px;color:var(--primary);font-weight:700}
+.bottom-nav-ai-icon{width:45px;height:42px;display:grid;place-items:center;border-radius:14px;background:var(--gold-tint);border:1px solid color-mix(in oklch,var(--primary) 38%,var(--border));box-shadow:0 4px 13px color-mix(in oklch,var(--primary) 12%,transparent)}
+.bottom-nav-ai.active .bottom-nav-ai-icon{background:var(--primary);color:var(--primary-foreground);box-shadow:0 5px 16px color-mix(in oklch,var(--primary) 25%,transparent)}
+.bottom-nav-ai>span:last-child{font-size:9px;letter-spacing:.25px}
+@media(max-width:600px){
+ .bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr));padding-inline:7px}
+ .bottom-nav-item{font-size:9px;gap:3px}
+ .bottom-nav-ai-icon{width:43px;height:40px;border-radius:13px}
+ .bottom-nav-ai>span:last-child{font-size:8px}
 }
