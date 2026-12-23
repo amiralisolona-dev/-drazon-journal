@@ -15,7 +15,7 @@
     "start": "node .output/server/index.mjs",
     "deploy": "npm run build && wrangler deploy",
     "cf-typegen": "wrangler types",
-    "build:windows": "electron-builder --win nsis"
+    "build:windows": "electron-builder --win nsis --publish never"
   },
   "overrides": {
     "rolldown": "1.2.1",
