@@ -33,6 +33,7 @@ export function SettingsPage(){
  const {data,t,lang,setLang,theme,setTheme,replace}=useJournal();
  const [pending,setPending]=useState<Backup|null>(null),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [licenseCode,setLicenseCode]=useState(''),[licenseInfo,setLicenseInfo]=useState(getStoredLicense),[activating,setActivating]=useState(false);
+ useEffect(()=>{const stored=getStoredLicense();setLicenseInfo(stored);if(stored)void validateStoredLicense().then(()=>setLicenseInfo(getStoredLicense())).catch(()=>setLicenseInfo(null));},[]);
  async function submitLicense(e:FormEvent){e.preventDefault();setActivating(true);setError('');setNotice('');try{await activateLicense(licenseCode);setLicenseInfo(getStoredLicense());setLicenseCode('');setNotice(t('لایسنس با موفقیت روی این دستگاه فعال شد.','License successfully activated on this device.'));}catch(err){setError(err instanceof Error?err.message:t('فعال‌سازی لایسنس انجام نشد.','License activation failed.'));}finally{setActivating(false);}}
  async function importFile(file:File|undefined){
   if(!file)return;setError('');setNotice('');try{await validateStoredLicense();}catch(err){setError(err instanceof Error?err.message:t('برای بازیابی اطلاعات ابتدا لایسنس را فعال کن.','Activate your license before restoring data.'));return;}
