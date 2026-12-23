@@ -70,7 +70,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick
           mkdir -p /tmp/drazon-icons
-          convert public/drazon-logo.jpg -resize 432x432^ -gravity center -extent 432x432 /tmp/drazon-icons/icon.png
+          base64 --decode assets/drazon-journal-logo.jpg.b64 > /tmp/drazon-source.jpg
+          convert /tmp/drazon-source.jpg -resize 432x432^ -gravity center -extent 432x432 /tmp/drazon-icons/icon.png
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             case "$density" in
               mdpi) size=48; adaptive=108 ;;
