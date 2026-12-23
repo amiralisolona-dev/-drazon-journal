@@ -7,8 +7,23 @@ import {useJournal} from './provider';
 
 // The splash stays visible for at least 12 seconds while the journal prepares underneath.
 export function JournalShell({children}:{children:ReactNode}){
- const {t,ready,error}=useJournal();
+ const {t,ready,error,soundEnabled}=useJournal();
  const path=useLocation().pathname;
+ function playNavigationSound(){
+  if(!soundEnabled)return;
+  try{
+   const audio=new AudioContext();
+   const oscillator=audio.createOscillator();
+   const gain=audio.createGain();
+   oscillator.type='sine';oscillator.frequency.setValueAtTime(620,audio.currentTime);
+   gain.gain.setValueAtTime(0.0001,audio.currentTime);
+   gain.gain.exponentialRampToValueAtTime(0.018,audio.currentTime+0.008);
+   gain.gain.exponentialRampToValueAtTime(0.0001,audio.currentTime+0.055);
+   oscillator.connect(gain);gain.connect(audio.destination);
+   oscillator.start();oscillator.stop(audio.currentTime+0.06);
+   oscillator.onended=()=>{void audio.close();};
+  }catch{}
+ }
  const [showSplash,setShowSplash]=useState(true);
  const [leavingSplash,setLeavingSplash]=useState(false);
  const [minimumSplashTimeElapsed,setMinimumSplashTimeElapsed]=useState(false);
@@ -49,11 +64,11 @@ export function JournalShell({children}:{children:ReactNode}){
    <footer className="main-footer"><span>DRAZON JOURNAL</span><span>{t('با آگاهی معامله کن. با انضباط رشد کن.','Trade with clarity. Grow with discipline.')}</span></footer>
   </div>
   <nav className="bottom-nav" aria-label={t('ناوبری اصلی','Main navigation')}>
-   <Link preload="intent" to="/" className={`bottom-nav-item ${path==='/'?'active':''}`}><LayoutDashboard/><span>{t('خانه','Home')}</span></Link>
-   <Link preload="intent" to="/trades" className={`bottom-nav-item ${path==='/trades'?'active':''}`}><BookOpen/><span>{t('معاملات','Trades')}</span></Link>
-   <Link preload="intent" to="/coach" className={`bottom-nav-item bottom-nav-ai ${path==='/coach'?'active':''}`}><span className="bottom-nav-ai-icon"><Sparkles size={24}/></span><span>DRAZON AI</span></Link>
-   <Link preload="render" to="/analytics" className={`bottom-nav-item ${path==='/analytics'?'active':''}`}><ChartNoAxesCombined/><span>{t('گزارش','Reports')}</span></Link>
-   <Link preload="intent" to="/settings" className={`bottom-nav-item ${path==='/settings'?'active':''}`}><Settings/><span>{t('تنظیمات','Settings')}</span></Link>
+   <Link onClick={playNavigationSound} preload="intent" to="/" className={`bottom-nav-item ${path==='/'?'active':''}`}><LayoutDashboard/><span>{t('خانه','Home')}</span></Link>
+   <Link onClick={playNavigationSound} preload="intent" to="/trades" className={`bottom-nav-item ${path==='/trades'?'active':''}`}><BookOpen/><span>{t('معاملات','Trades')}</span></Link>
+   <Link onClick={playNavigationSound} preload="intent" to="/coach" className={`bottom-nav-item bottom-nav-ai ${path==='/coach'?'active':''}`}><span className="bottom-nav-ai-icon"><Sparkles size={24}/></span><span>DRAZON AI</span></Link>
+   <Link onClick={playNavigationSound} preload="render" to="/analytics" className={`bottom-nav-item ${path==='/analytics'?'active':''}`}><ChartNoAxesCombined/><span>{t('گزارش','Reports')}</span></Link>
+   <Link onClick={playNavigationSound} preload="intent" to="/settings" className={`bottom-nav-item ${path==='/settings'?'active':''}`}><Settings/><span>{t('تنظیمات','Settings')}</span></Link>
   </nav>
   {showSplash&&<div className={`drazon-splash drazon-splash-cinematic${leavingSplash?' is-leaving':''}`} role="status" aria-label={t('در حال ورود به DRAZON JOURNAL','Entering DRAZON JOURNAL')}>
    <div className="drazon-splash-vignette"/>
