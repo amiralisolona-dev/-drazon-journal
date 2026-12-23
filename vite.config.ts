@@ -16,3 +16,5 @@ export default defineConfig({
     tsconfigPaths(),
   ],
 });
+
+// Android builds use the local SPA shell; web builds retain Cloudflare SSR.
