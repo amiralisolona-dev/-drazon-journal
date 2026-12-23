@@ -84,11 +84,11 @@ export function Analytics(){
  const score=closed.length?Math.round(adherence*50+riskRecorded*25+detailRecorded*25):null;
  const stats=[
   [t('تعداد معاملات بسته‌شده','Closed trades'),String(m.count)],
-  [t('معاملات سودده','Winning trades'),String(m.wins)],
-  [t('معاملات زیان‌ده','Losing trades'),String(m.losses)],
   [t('نرخ برد','Win rate'),m.winRate===null?'—':`${m.winRate.toFixed(1)}%`],
   [t('میانگین سود','Average win'),money(m.averageWin)],
-  [t('میانگین زیان','Average loss'),money(m.averageLoss)]
+  [t('میانگین زیان','Average loss'),money(m.averageLoss)],
+  [t('معاملات سودده','Winning trades'),String(m.wins)],
+  [t('معاملات زیان‌ده','Losing trades'),String(m.losses)]
  ];
  const changeMonth=(delta:number)=>{setMonth(new Date(month.getFullYear(),month.getMonth()+delta,1));setSelectedDay('');};
  const monthLabel=new Intl.DateTimeFormat(lang==='fa'?'fa-IR':'en-GB',{month:'long',year:'numeric'}).format(month);
