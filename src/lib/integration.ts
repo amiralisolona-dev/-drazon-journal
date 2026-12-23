@@ -47,7 +47,7 @@ async function postFunction<T>(name: string, body: unknown, timeout = 20000): Pr
         invalid_input: "اطلاعات ارسالی معتبر نیست.",
         license_invalid_or_expired: "کد مجوز نامعتبر یا منقضی شده است.",
         device_not_activated: "این دستگاه هنوز فعال نشده است.",
-        ai_busy: "سهمیه رایگان یا ظرفیت لحظه‌ای مربی تکمیل شده؛ کمی بعد دوباره تلاش کن.",
+        ai_busy: "مربی در این لحظه به‌خاطر شلوغی سرویس نمی‌تواند پاسخ بدهد. لطفاً حدود ۱۵ تا ۳۰ ثانیه صبر کن و دوباره تلاش کن.",
         ai_provider_error: "سرویس هوشمند فعلاً پاسخ نمی‌دهد. کمی بعد دوباره تلاش کن.",
         server_not_configured: "تنظیمات سرویس هوشمند کامل نیست.",
       };
@@ -117,7 +117,7 @@ export async function askCoach(args: {
 }): Promise<string> {
   const result = await postFunction<{ answer?: string }>(existingSupabase.coachFunction, {
     message: args.message.trim(),
-    history: args.history.slice(-20),
+    history: args.history.slice(-6),
     context: args.context,
     images: args.images?.slice(0, 3) ?? [],
   }, 60000);
