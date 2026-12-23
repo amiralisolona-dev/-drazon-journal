@@ -2,6 +2,7 @@ import {Link,useLocation} from '@tanstack/react-router';
 import {LayoutDashboard,BookOpen,ChartNoAxesCombined,Settings,Headset,Sparkles} from 'lucide-react';
 import {useEffect,useState,type ReactNode} from 'react';
 import {Capacitor} from '@capacitor/core';
+import {SplashScreen} from '@capacitor/splash-screen';
 import {Megaphone,X,ArrowUpLeft} from 'lucide-react';
 import {useJournal} from './provider';
 
@@ -17,13 +18,18 @@ export function JournalShell({children}:{children:ReactNode}){
    const gain=audio.createGain();
    oscillator.type='sine';oscillator.frequency.setValueAtTime(620,audio.currentTime);
    gain.gain.setValueAtTime(0.0001,audio.currentTime);
-   gain.gain.exponentialRampToValueAtTime(0.03,audio.currentTime+0.008);
-   gain.gain.exponentialRampToValueAtTime(0.0001,audio.currentTime+0.055);
+   gain.gain.exponentialRampToValueAtTime(0.055,audio.currentTime+0.008);
+   gain.gain.exponentialRampToValueAtTime(0.0001,audio.currentTime+0.075);
    oscillator.connect(gain);gain.connect(audio.destination);
-   oscillator.start();oscillator.stop(audio.currentTime+0.065);
+   oscillator.start();oscillator.stop(audio.currentTime+0.085);
    oscillator.onended=()=>{void audio.close();};
   }catch{}
  }
+ useEffect(()=>{
+  if(!Capacitor.isNativePlatform())return;
+  // Keep the native launch screen visible until React has mounted its cinematic splash.
+  void SplashScreen.hide({fadeOutDuration:120}).catch(()=>{});
+ },[]);
  const [showSplash,setShowSplash]=useState(true);
  const [leavingSplash,setLeavingSplash]=useState(false);
  const [minimumSplashTimeElapsed,setMinimumSplashTimeElapsed]=useState(false);
