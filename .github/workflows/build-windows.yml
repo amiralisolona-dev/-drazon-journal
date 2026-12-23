@@ -1,0 +1,32 @@
+name: Build DRAZON JOURNAL Windows installer
+on:
+  push:
+    branches: [drazon-journal-web]
+    paths:
+      - "desktop/**"
+      - "package.json"
+      - ".github/workflows/build-windows.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps --no-audit --no-fund
+      - name: Build Windows installer
+        run: npm run build:windows
+      - name: Publish installer
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-v1.0.0
+          name: DRAZON JOURNAL Windows v1.0.0
+          target_commitish: drazon-journal-web
+          files: dist-installers/*.exe
+          overwrite_files: true
+          fail_on_unmatched_files: true
