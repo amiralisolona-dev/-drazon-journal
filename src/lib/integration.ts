@@ -47,6 +47,7 @@ async function postFunction<T>(name: string, body: unknown, timeout = 20000): Pr
         invalid_input: "اطلاعات ارسالی معتبر نیست.",
         license_invalid_or_expired: "کد مجوز نامعتبر یا منقضی شده است.",
         device_not_activated: "این دستگاه هنوز فعال نشده است.",
+        device_limit_reached: "ظرفیت فعال‌سازی این لایسنس روی دو دستگاه تکمیل شده است.",
         ai_busy: "مربی در این لحظه به‌خاطر شلوغی سرویس نمی‌تواند پاسخ بدهد. لطفاً حدود ۱۵ تا ۳۰ ثانیه صبر کن و دوباره تلاش کن.",
         ai_provider_error: "سرویس هوشمند فعلاً پاسخ نمی‌دهد. کمی بعد دوباره تلاش کن.",
         server_not_configured: "تنظیمات سرویس هوشمند کامل نیست.",
@@ -96,6 +97,12 @@ export function saveStoredLicense(code: string, result: ActivationResult): Store
   return stored;
 }
 
+export async function validateStoredLicense(): Promise<ActivationResult> {
+  const stored = getStoredLicense();
+  if (!stored?.code) throw new Error("برای ادامه، ابتدا لایسنس خود را در تنظیمات فعال کن.");
+  return activateLicense(stored.code);
+}
+
 export async function activateLicense(code: string): Promise<ActivationResult> {
   const normalized = code.trim();
   if (normalized.length < 8) throw new Error("کد مجوز را کامل وارد کن.");
@@ -115,7 +122,11 @@ export async function askCoach(args: {
   context: unknown;
   images?: Array<{label:string;dataUrl:string}>;
 }): Promise<string> {
+  const license = getStoredLicense();
+  if (!license?.code) throw new Error("برای ارسال پیام به مربی، ابتدا لایسنس را فعال کن.");
   const result = await postFunction<{ answer?: string }>(existingSupabase.coachFunction, {
+    code: license.code,
+    deviceId: getOrCreateDeviceId(),
     message: args.message.trim(),
     history: args.history.slice(-6),
     context: args.context,
