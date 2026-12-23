@@ -9,14 +9,15 @@ export function JournalShell({children}:{children:ReactNode}){
  const [showSplash,setShowSplash]=useState(true);
  const [leavingSplash,setLeavingSplash]=useState(false);
  useEffect(()=>{
-  const leave=window.setTimeout(()=>setLeavingSplash(true),9650);
+  if(!ready)return;
+  const leave=window.setTimeout(()=>setLeavingSplash(true),2650);
   const finish=window.setTimeout(()=>{
    document.documentElement.dataset['drazonSplashComplete']='true';
    window.dispatchEvent(new Event('drazon-splash-complete'));
    setShowSplash(false);
-  },10000);
+  },3000);
   return ()=>{window.clearTimeout(leave);window.clearTimeout(finish);};
- },[]);
+ },[ready]);
  return <div className="app-shell mobile-app-shell">
   <aside className="sidebar legacy-sidebar" aria-hidden="true"/>
   <div className="main-area">
