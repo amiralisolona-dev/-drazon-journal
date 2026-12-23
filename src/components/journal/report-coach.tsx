@@ -42,7 +42,7 @@ export function ReportCoach(){
   setError('');
   setSending(true);
   const isRetry=Boolean(retryText);
-  try{await validateStoredLicense();}catch(err){setError(err instanceof Error?err.message:t('برای ارسال پیام ابتدا لایسنس را در تنظیمات فعال کن.','Activate your license in Settings before sending messages.'));return;}
+  try{await validateStoredLicense();}catch(err){setError(err instanceof Error?err.message:t('برای ارسال پیام ابتدا لایسنس را در تنظیمات فعال کن.','Activate your license in Settings before sending messages.'));setSending(false);return;}
   const userMessage={role:'user' as const,content:question};
   const lastSaved=data.messages[data.messages.length-1];
   const baseMessages=isRetry&&lastSaved?.role==='user'&&lastSaved.content===question?data.messages.slice(-500,-1):data.messages.slice(-499);
