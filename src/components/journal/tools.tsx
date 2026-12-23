@@ -79,7 +79,7 @@ export function SettingsPage(){
      const link=await createWebLicenseLink(submittedCode);
      setWebLink(link.webUrl);
      setNotice(t('لایسنس فعال شد. لینک اختصاصی نسخه کامپیوتر آماده است.','License activated. Your private computer link is ready.'));
-    }catch(linkError){
+    }catch{
      setNotice(t('لایسنس فعال شد، اما ساخت لینک کامپیوتر انجام نشد. دوباره فعال‌سازی را بزن.','License activated, but the computer link could not be created. Activate again to retry.'));
     }
    }else{
