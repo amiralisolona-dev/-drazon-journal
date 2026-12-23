@@ -3,8 +3,6 @@ import {LayoutDashboard,BookOpen,ChartNoAxesCombined,Settings,Headset,Sparkles} 
 import {useEffect,useState,type ReactNode} from 'react';
 import {useJournal} from './provider';
 
-
-// Five balanced destinations: DRAZON AI is the central primary action.
 export function JournalShell({children}:{children:ReactNode}){
  const {t,ready,error}=useJournal();
  const path=useLocation().pathname;
@@ -35,13 +33,23 @@ export function JournalShell({children}:{children:ReactNode}){
    <Link preload="intent" to="/analytics" className={`bottom-nav-item ${path==='/analytics'?'active':''}`}><ChartNoAxesCombined/><span>{t('گزارش','Reports')}</span></Link>
    <Link preload="intent" to="/settings" className={`bottom-nav-item ${path==='/settings'?'active':''}`}><Settings/><span>{t('تنظیمات','Settings')}</span></Link>
   </nav>
-  {showSplash&&<div className={`drazon-splash${leavingSplash?' is-leaving':''}`} role="status" aria-label={t('در حال ورود به DRAZON JOURNAL','Entering DRAZON JOURNAL')}>
+  {showSplash&&<div className={`drazon-splash drazon-splash-cinematic${leavingSplash?' is-leaving':''}`} role="status" aria-label={t('در حال ورود به DRAZON JOURNAL','Entering DRAZON JOURNAL')}>
+   <div className="drazon-splash-vignette"/>
+   <div className="drazon-splash-grid"/>
+   <div className="drazon-splash-beam beam-left"/>
+   <div className="drazon-splash-beam beam-right"/>
+   <div className="drazon-splash-market" aria-hidden="true">
+    <span className="market-candle c1"/><span className="market-candle c2"/><span className="market-candle c3"/><span className="market-candle c4"/><span className="market-candle c5"/><span className="market-candle c6"/><span className="market-candle c7"/><span className="market-candle c8"/><span className="market-candle c9"/><span className="market-candle c10"/><span className="market-candle c11"/><span className="market-candle c12"/>
+   </div>
+   <div className="drazon-splash-energy energy-one"/><div className="drazon-splash-energy energy-two"/>
    <div className="drazon-splash-content">
     <div className="drazon-splash-mark">
      <span className="drazon-splash-orbit orbit-one"/>
      <span className="drazon-splash-orbit orbit-two"/>
+     <span className="drazon-splash-orbit orbit-three"/>
      <span className="drazon-splash-halo"/>
-     <img src="/drazon-symbol-real.svg" alt="DRAZON" />
+     <span className="drazon-splash-core-flare"/>
+     <img src="/drazon-symbol-real.svg" alt="DRAZON"/>
     </div>
     <div className="drazon-splash-brand">DRAZON <span>JOURNAL</span></div>
     <div className="drazon-splash-tagline">TRADE <i/> REVIEW <i/> EVOLVE</div>
