@@ -1,3 +1,4 @@
+// DRAZON JOURNAL Windows desktop launcher
 const { app, BrowserWindow, shell } = require("electron");
 
 const APP_URL = "https://drazon-journal-web.drazontrading-e52.workers.dev";
