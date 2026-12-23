@@ -291,3 +291,7 @@ body{background:var(--background);color:var(--foreground)}
 .license-form .field{margin:0}
 .license-form input{direction:ltr;text-align:left;font-family:Manrope,monospace;letter-spacing:.3px}
 @media(max-width:600px){.license-form{grid-template-columns:1fr}.license-form>.primary-btn{width:100%}}
+
+
+/* Subtle ownership notice at the very bottom of Settings */
+.settings-legal-note{margin:22px auto 4px;max-width:760px;padding:0 12px;text-align:center;color:var(--muted-foreground);font-size:8px;line-height:1.9;opacity:.58;font-weight:400}
