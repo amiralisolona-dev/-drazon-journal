@@ -54,14 +54,14 @@ export function ReportCoach(){
    const wantsJournalContext=/(ژورنال|معامل|عملکرد|سود|زیان|گزارش|اشتباه|تحلیل|چارت|نمودار|ستاپ|برد|باخت|trade|journal|performance|profit|loss|analy[sz]|chart|setup|win rate)/i.test(question);
    const context=wantsJournalContext?{
     overview:{loggedTrades:data.trades.length,closedTrades:m.count,wins:m.wins,losses:m.losses,winRate:m.winRate,netPnl:m.total,averageWin:m.averageWin,averageLoss:m.averageLoss,profitFactor:m.profitFactor,expectancy:m.expectancy,maxDrawdown:m.drawdown,maxWinStreak:m.maxWinStreak,maxLossStreak:m.maxLossStreak},
-    trades:data.trades.slice(-80).map(x=>({symbol:x.symbol,market:x.market,direction:x.direction,entry:x.entry,exit:x.exit,stop:x.stop,target:x.target,volume:x.volume,contract:x.contract,risk:x.risk,setup:x.setup,session:x.session,emotion:x.emotion,adherence:x.adherence,notes:x.notes,openedAt:x.openedAt,closedAt:x.closedAt,closed:x.exit!==null})),
-    reflections:data.notes.slice(-40).map(x=>({date:x.date,mood:x.mood,text:x.text}))
+    trades:data.trades.slice(-30).map(x=>({symbol:x.symbol,market:x.market,direction:x.direction,entry:x.entry,exit:x.exit,stop:x.stop,target:x.target,volume:x.volume,contract:x.contract,risk:x.risk,setup:x.setup,session:x.session,emotion:x.emotion,adherence:x.adherence,notes:x.notes,openedAt:x.openedAt,closedAt:x.closedAt,closed:x.exit!==null})),
+    reflections:data.notes.slice(-10).map(x=>({date:x.date,mood:x.mood,text:x.text}))
    }:{};
    const wantsTradeImage=/(عکس|تصویر|اسکرین.?شات|این معامله|معامله اخیر|معامله رو|ستا(?:پ)?|چارت|نمودار|تحلیل تکنیکال|بررسی کن|بررسی معامله|chart|screenshot|image|setup|technical analysis)/i.test(question);
-   const screenshots=wantsTradeImage?data.trades.filter(x=>x.screenshot).sort((a,b)=>Date.parse(b.openedAt)-Date.parse(a.openedAt)).slice(0,2).reverse():[];
+   const screenshots=wantsTradeImage?data.trades.filter(x=>x.screenshot).sort((a,b)=>Date.parse(b.openedAt)-Date.parse(a.openedAt)).slice(0,1).reverse():[];
    const images=screenshots.map(x=>({label:[x.symbol,x.direction==='buy'?'BUY':'SELL',x.setup,x.openedAt,'Entry '+x.entry,'SL '+x.stop,'TP '+x.target].filter(Boolean).join(' · '),dataUrl:x.screenshot}));
    const [answer]=await Promise.all([
-    askCoach({message:question,history:baseMessages.slice(-20),context,images}),
+    askCoach({message:question,history:baseMessages.slice(-6),context,images}),
     new Promise(resolve=>setTimeout(resolve,1600))
    ]);
    const saved=saveMessages([...baseMessages,userMessage,{role:'assistant',content:answer}]);
