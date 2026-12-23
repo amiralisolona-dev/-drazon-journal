@@ -4,7 +4,12 @@ on:
   push:
     branches: [drazon-journal-web]
     paths:
-      - "public/drazon-launcher.svg"
+      - "src/**"
+      - "public/**"
+      - "vite.config.ts"
+      - "capacitor.config.json"
+      - "package.json"
+      - ".github/workflows/build-android-apk.yml"
   workflow_dispatch:
     inputs:
       version:
@@ -34,12 +39,19 @@ jobs:
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+      - name: Install project dependencies
+        run: npm install --legacy-peer-deps --no-audit --no-fund
       - name: Install Capacitor
         run: npm install --no-save --package-lock=false --legacy-peer-deps @capacitor/core@8.7.1 @capacitor/cli@8.7.1 @capacitor/android@8.7.1 @capacitor/app@8.1.2 @capacitor/browser@8.0.5 @capacitor/splash-screen@8.0.2
-      - name: Prepare fallback page
+      - name: Build offline Android web app
+        env:
+          DRAZON_ANDROID_BUILD: "1"
         run: |
+          npm run build
+          test -f .output/public/_shell.html
           mkdir -p www
-          printf '%s\n' '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DRAZON JOURNAL</title><body style="background:#090909;color:#d8b45a;text-align:center;font:16px sans-serif"><h1>DRAZON JOURNAL</h1><p>برای اجرای برنامه اتصال اینترنت را بررسی کنید.</p></body></html>' > www/index.html
+          cp -a .output/public/. www/
+          cp www/_shell.html www/index.html
       - name: Copy local offline fallback
         run: cp public/offline.html www/offline.html
       - name: Generate Android project
