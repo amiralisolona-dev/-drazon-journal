@@ -99,7 +99,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
-            { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" },
+            // Keep the Android startup fully local: do not block the first paint on Google Fonts.
+            // The bundled CSS uses system sans-serif fallbacks when these optional web fonts are unavailable.
     ],
   }),
   shellComponent: RootShell,
