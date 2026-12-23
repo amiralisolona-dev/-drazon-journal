@@ -1,12 +1,16 @@
 name: Build and publish DRAZON JOURNAL Android APK
 
 on:
+  push:
+    branches: [drazon-journal-web]
+    paths:
+      - ".github/workflows/build-android-apk.yml"
   workflow_dispatch:
     inputs:
       version:
         description: "Release version (example: 1.0.0)"
         required: true
-        default: "1.0.0"
+        default: "1.0.1"
         type: string
 
 permissions:
@@ -89,7 +93,7 @@ jobs:
 
       - name: Set Android version and release signing
         env:
-          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_VERSION: ${{ inputs.version || '1.0.1' }}
           BUILD_NUMBER: ${{ github.run_number }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -144,8 +148,8 @@ jobs:
       - name: Publish stable download release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-v${{ inputs.version }}
-          name: DRAZON JOURNAL Android v${{ inputs.version }}
+          tag_name: android-v${{ inputs.version || '1.0.1' }}
+          name: DRAZON JOURNAL Android v${{ inputs.version || '1.0.1' }}
           target_commitish: drazon-journal-web
           files: DRAZON-JOURNAL.apk
           overwrite_files: true
