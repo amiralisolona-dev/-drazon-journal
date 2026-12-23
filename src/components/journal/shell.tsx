@@ -17,16 +17,17 @@ export function JournalShell({children}:{children:ReactNode}){
    const gain=audio.createGain();
    oscillator.type='sine';oscillator.frequency.setValueAtTime(620,audio.currentTime);
    gain.gain.setValueAtTime(0.0001,audio.currentTime);
-   gain.gain.exponentialRampToValueAtTime(0.018,audio.currentTime+0.008);
+   gain.gain.exponentialRampToValueAtTime(0.03,audio.currentTime+0.008);
    gain.gain.exponentialRampToValueAtTime(0.0001,audio.currentTime+0.055);
    oscillator.connect(gain);gain.connect(audio.destination);
-   oscillator.start();oscillator.stop(audio.currentTime+0.06);
+   oscillator.start();oscillator.stop(audio.currentTime+0.065);
    oscillator.onended=()=>{void audio.close();};
   }catch{}
  }
  const [showSplash,setShowSplash]=useState(true);
  const [leavingSplash,setLeavingSplash]=useState(false);
  const [minimumSplashTimeElapsed,setMinimumSplashTimeElapsed]=useState(false);
+ useEffect(()=>{\n  const root=document.documentElement;\n  if(showSplash){root.dataset['drazonSplashActive']='true';}\n  else{delete root.dataset['drazonSplashActive'];}\n  return()=>{delete root.dataset['drazonSplashActive'];};\n },[showSplash]);
  const [announcement,setAnnouncement]=useState<{id:string;titleFa?:string;titleEn?:string;bodyFa?:string;bodyEn?:string;actionLabelFa?:string;actionLabelEn?:string}|null>(null);
  const [announcementDismissed,setAnnouncementDismissed]=useState(false);
  useEffect(()=>{
@@ -57,7 +58,7 @@ export function JournalShell({children}:{children:ReactNode}){
   <aside className="sidebar legacy-sidebar" aria-hidden="true"/>
   <div className="main-area">
    <header className="topbar">
-    <div className="topbar-start"><img src="/drazon-symbol-real.svg" alt="DRAZON" style={{width:42,height:42,objectFit:"contain",display:"block"}}/><div className="topbar-brand-copy"><strong>DRAZON JOURNAL</strong><span>STAY AHEAD</span></div></div><a className="topbar-support" href="https://t.me/DRAZON_Support1" target="_blank" rel="noreferrer" aria-label={t("پشتیبانی تلگرام","Telegram support")} title={t("پشتیبانی","Support")}><Headset size={22} strokeWidth={1.9}/></a>
+    <div className="topbar-start"><img src="/drazon-symbol-real.svg" alt="DRAZON" style={{width:42,height:42,objectFit:"contain",display:"block"}}/><div className="topbar-brand-copy"><strong>DRAZON JOURNAL</strong><span>STAY AHEAD</span></div></div><a className="topbar-support" href="https://t.me/DRAZON_Support1" target="_blank" rel="noreferrer" aria-label={t("پشتیبانی تلگرام","Telegram support")} title={t("پشتیبانی","Support")} onClick={playNavigationSound}><Headset size={22} strokeWidth={1.9}/></a>
    </header>
    {announcement&&!announcementDismissed&&<section className="app-announcement" role="status"><div className="app-announcement-icon"><Megaphone size={20}/></div><div className="app-announcement-copy"><strong>{t(announcement.titleFa||"اطلاعیه DRAZON",announcement.titleEn||"DRAZON announcement")}</strong><p>{t(announcement.bodyFa||"",announcement.bodyEn||"")}</p><Link to="/settings" className="app-announcement-action">{t(announcement.actionLabelFa||"رفتن به تنظیمات بروزرسانی",announcement.actionLabelEn||"Go to update settings")}<ArrowUpLeft size={15}/></Link></div><button type="button" className="app-announcement-close" aria-label={t("بستن اطلاعیه","Dismiss announcement")} onClick={()=>{setAnnouncementDismissed(true);try{localStorage.setItem("drazon_dismissed_announcement_v1",announcement.id);}catch{}}}><X size={17}/></button></section>}
    <main className="content">{error&&<div role="alert" className="error-banner">{error}</div>}{!ready?<div className="panel empty"><p>{t('در حال خواندن ژورنال…','Loading journal…')}</p><Link preload="render" to="/settings">{t('بازیابی و راهنما','Recovery & help')}</Link></div>:children}</main>
