@@ -55,7 +55,9 @@ jobs:
           mkdir -p www
           cp -a dist/client/. www/
       - name: Copy local offline fallback
-        run: cp public/offline.html www/offline.html
+        run: |
+          mkdir -p www
+          cp public/offline.html www/offline.html
       - name: Install Capacitor Android
         run: npm install --no-save --package-lock=false --legacy-peer-deps @capacitor/android@8.7.1
       - name: Generate Android project
