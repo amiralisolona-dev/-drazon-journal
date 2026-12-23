@@ -236,3 +236,12 @@ body{background:var(--background);color:var(--foreground)}
 .chat-scroll-bottom{position:absolute;left:14px;bottom:14px;z-index:5;width:42px;height:42px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--primary) 38%,var(--border));border-radius:50%;background:var(--card);color:var(--primary);box-shadow:0 4px 16px rgba(0,0,0,.16);transition:transform .16s ease,background .16s ease}
 .chat-scroll-bottom:active{transform:scale(.92)}
 @media(max-width:600px){.coach-chat-scroll-wrap{min-height:0}.chat-scroll-bottom{left:12px;bottom:12px;width:40px;height:40px}}
+
+.chat-rich-content{display:flex;flex-direction:column;gap:8px;margin-top:7px;line-height:2}
+.chat-rich-content p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-rich-content h3{font-size:13px;font-weight:700;color:var(--primary);margin:7px 0 0;line-height:1.8}
+.chat-rich-content ul,.chat-rich-content ol{margin:0;padding-inline-start:23px;display:flex;flex-direction:column;gap:4px}
+.chat-rich-content li{padding-inline-start:2px}
+.chat-rich-content strong{font-weight:700;color:var(--foreground)}
+.chat-rich-content code{font-family:ui-monospace,SFMono-Regular,monospace;font-size:.92em;background:var(--background);border:1px solid var(--border);border-radius:4px;padding:1px 5px;direction:ltr;unicode-bidi:embed}
+.chat-rich-content em{font-style:italic}
