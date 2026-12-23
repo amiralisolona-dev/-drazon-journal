@@ -1,4 +1,5 @@
 name: Build and publish DRAZON JOURNAL Android APK
+# v1.0.1 official dragon icon release
 
 on:
   push:
