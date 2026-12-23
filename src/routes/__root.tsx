@@ -15,6 +15,7 @@ import { JournalShell } from "@/components/journal/shell";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { redeemWebLicenseLink } from "@/lib/integration";
 
 function NotFoundComponent() {
   return (
@@ -125,7 +126,29 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("web");
+    if (!token) return;
+    let active = true;
+    void redeemWebLicenseLink(token).then(() => {
+      if (!active) return;
+      params.delete("web");
+      const query = params.toString();
+      window.history.replaceState({}, "", window.location.pathname + (query ? "?" + query : "") + window.location.hash);
+      void router.navigate({ to: "/settings" });
+    }).catch((error) => {
+      if (!active) return;
+      params.delete("web");
+      const query = params.toString();
+      window.history.replaceState({}, "", window.location.pathname + (query ? "?" + query : "") + window.location.hash);
+      window.alert(error instanceof Error ? error.message : "لینک فعال‌سازی معتبر نیست یا قبلاً استفاده شده است.");
+      void router.navigate({ to: "/settings" });
+    });
+    return () => { active = false; };
+  }, [router]);
 
   return (
     <QueryClientProvider client={queryClient}>
