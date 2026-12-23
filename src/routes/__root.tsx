@@ -112,6 +112,7 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="fa" dir="rtl">
       <head>
+        <script dangerouslySetInnerHTML={{__html:"try{var t=localStorage.getItem('drazon_theme_v3');document.documentElement.dataset.theme=t==='dark'?'dark':'light';var l=localStorage.getItem('drazon_language_v2');document.documentElement.lang=l==='en'?'en':'fa';document.documentElement.dir=l==='en'?'ltr':'rtl';}catch(e){document.documentElement.dataset.theme='light';}"}} />
         <HeadContent />
       </head>
       <body>
