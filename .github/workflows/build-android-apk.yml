@@ -1,21 +1,20 @@
-name: Build and publish DRAZON JOURNAL Android APK
-# v1.0.2 transparent dragon emblem and optimized Android adaptive icon
+name: Build isolated DRAZON JOURNAL Android APK
 
 on:
   push:
-    branches: [drazon-journal-web]
+    branches: [android-local-bundle-base]
     paths:
       - ".github/workflows/build-android-apk.yml"
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version (example: 1.0.0)"
+        description: "APK version (example: 1.0.2)"
         required: true
         default: "1.0.2"
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -48,26 +47,26 @@ jobs:
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Install Capacitor 8
-        run: npm install --no-save --package-lock=false --legacy-peer-deps @capacitor/core@8.7.1 @capacitor/cli@8.7.1 @capacitor/android@8.7.1 @capacitor/app@8.1.2 @capacitor/browser@8.0.5
-
-      - name: Prepare local fallback page
+      - name: Install dependencies and Capacitor Android
         run: |
-          mkdir -p www
-          cat > www/index.html <<'HTML'
-          <!doctype html>
-          <html lang="fa" dir="rtl">
-            <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DRAZON JOURNAL</title></head>
-            <body style="margin:0;background:#090909;color:#d8b45a;font:16px sans-serif;display:grid;min-height:100vh;place-items:center;text-align:center">
-              <main><h1>DRAZON JOURNAL</h1><p>برای اجرای برنامه اتصال اینترنت را بررسی کنید.</p><p>Check your internet connection to open DRAZON JOURNAL.</p></main>
-            </body>
-          </html>
-          HTML
+          npm install --legacy-peer-deps --no-audit --no-fund
+          npm install --no-save --package-lock=false --legacy-peer-deps @capacitor/core@8.7.1 @capacitor/cli@8.7.1 @capacitor/android@8.7.1 @capacitor/app@8.1.2 @capacitor/browser@8.0.5
+
+      - name: Build self-contained Android web bundle
+        run: npm run build:android
+
+      - name: Verify local app entry point
+        run: |
+          test -s .output/public/index.html
+          if grep -R "drazon-journal-web.drazontrading-e52.workers.dev" .output/public; then
+            echo "Android bundle unexpectedly references the live website"
+            exit 1
+          fi
 
       - name: Generate Android project
         run: npx cap add android
 
-      - name: Sync Capacitor
+      - name: Sync local bundle into Android
         run: npx cap sync android
 
       - name: Generate branded launcher icons
@@ -76,8 +75,6 @@ jobs:
           sudo apt-get install -y imagemagick
           mkdir -p /tmp/drazon-icons
           cp assets/drazon-dragon-icon.png /tmp/drazon-source.png
-          # Keep the original gold dragon only: transparent background, no ring, no wordmark.
-          # The dragon artwork is already padded inside the 512px canvas for Android's adaptive-icon safe zone.
           convert /tmp/drazon-source.png -resize 432x432 /tmp/drazon-icons/icon.png
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             case "$density" in
@@ -127,8 +124,8 @@ jobs:
           import os, re
           p = "android/app/build.gradle"
           s = open(p, encoding="utf-8").read()
-          s, n1 = re.subn(r'versionCode\s*(?:=\s*)?\d+', f'versionCode {os.environ["BUILD_NUMBER"]}', s, count=1)
-          s, n2 = re.subn(r'versionName\s*(?:=\s*)?"[^"]+"', f'versionName "{os.environ["RELEASE_VERSION"]}"', s, count=1)
+          s, n1 = re.subn(r'versionCode\\s*(?:=\\s*)?\\d+', f'versionCode {os.environ["BUILD_NUMBER"]}', s, count=1)
+          s, n2 = re.subn(r'versionName\\s*(?:=\\s*)?"[^"]+"', f'versionName "{os.environ["RELEASE_VERSION"]}"', s, count=1)
           if n1 != 1 or n2 != 1:
               raise SystemExit("Could not safely set Android versionCode/versionName")
           s += """
@@ -160,16 +157,10 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew assembleRelease --no-daemon
 
-      - name: Rename APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk DRAZON-JOURNAL.apk
-
-      - name: Publish stable download release
-        uses: softprops/action-gh-release@v2
+      - name: Upload test APK artifact (not published to users)
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: android-v${{ inputs.version || '1.0.1' }}
-          name: DRAZON JOURNAL Android v${{ inputs.version || '1.0.1' }}
-          target_commitish: drazon-journal-web
-          files: DRAZON-JOURNAL.apk
-          overwrite_files: true
-          make_latest: true
-          fail_on_unmatched_files: true
+          name: DRAZON-JOURNAL-Android-isolated-test
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
