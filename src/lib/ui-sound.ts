@@ -9,7 +9,7 @@ export function playUiSound(enabled=true){
   oscillator.type='triangle';
   oscillator.frequency.setValueAtTime(880,audio.currentTime);
   gain.gain.setValueAtTime(0.0001,audio.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.95,audio.currentTime+0.006);
+  gain.gain.exponentialRampToValueAtTime(0.48,audio.currentTime+0.006);
   gain.gain.exponentialRampToValueAtTime(0.0001,audio.currentTime+0.105);
   oscillator.connect(gain);gain.connect(audio.destination);
   oscillator.start();oscillator.stop(audio.currentTime+0.115);
