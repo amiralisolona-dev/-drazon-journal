@@ -23,6 +23,38 @@ export function JournalShell({children}:{children:ReactNode}){
   first=window.requestAnimationFrame(reveal);
   return()=>{window.cancelAnimationFrame(first);window.cancelAnimationFrame(second);};
  },[]);
+ const [networkStatus,setNetworkStatus]=useState<'checking'|'online'|'offline'>('checking');
+ const [networkRetry,setNetworkRetry]=useState(0);
+ useEffect(()=>{
+  let active=true;
+  let timer:number|undefined;
+  let checking=false;
+  const checkConnection=async()=>{
+   if(checking||!active)return;
+   checking=true;
+   try{
+    const response=await fetch(`/icon.svg?drazon-network-check=${Date.now()}`,{method:'GET',cache:'no-store',credentials:'same-origin'});
+    if(!response.ok)throw new Error('network_unavailable');
+    if(active)setNetworkStatus('online');
+   }catch{
+    if(active)setNetworkStatus('offline');
+   }finally{
+    checking=false;
+    if(active)timer=window.setTimeout(checkConnection,8000);
+   }
+  };
+  const handleOffline=()=>setNetworkStatus('offline');
+  const handleOnline=()=>{setNetworkStatus('checking');if(timer)window.clearTimeout(timer);void checkConnection();};
+  void checkConnection();
+  window.addEventListener('offline',handleOffline);
+  window.addEventListener('online',handleOnline);
+  return()=>{
+   active=false;
+   if(timer)window.clearTimeout(timer);
+   window.removeEventListener('offline',handleOffline);
+   window.removeEventListener('online',handleOnline);
+  };
+ },[networkRetry]);
  const [showSplash,setShowSplash]=useState(true);
  const [leavingSplash,setLeavingSplash]=useState(false);
  const [minimumSplashTimeElapsed,setMinimumSplashTimeElapsed]=useState(false);
@@ -49,6 +81,11 @@ export function JournalShell({children}:{children:ReactNode}){
   return ()=>window.clearTimeout(minimumDuration);
  },[]);
  useEffect(()=>{
+  if(networkStatus!=='online'){
+   setShowSplash(true);
+   setLeavingSplash(false);
+   return;
+  }
   if(!ready||!minimumSplashTimeElapsed)return;
   setLeavingSplash(true);
   const finish=window.setTimeout(()=>{
@@ -57,7 +94,7 @@ export function JournalShell({children}:{children:ReactNode}){
    setShowSplash(false);
   },350);
   return ()=>window.clearTimeout(finish);
- },[ready,minimumSplashTimeElapsed]);
+ },[ready,minimumSplashTimeElapsed,networkStatus]);
  return <div className="app-shell mobile-app-shell">
   <aside className="sidebar legacy-sidebar" aria-hidden="true"/>
   <div className="main-area">
@@ -96,7 +133,8 @@ export function JournalShell({children}:{children:ReactNode}){
     <div className="drazon-splash-brand">DRAZON <span>JOURNAL</span></div>
     <div className="drazon-splash-tagline">TRADE <i/> REVIEW <i/> EVOLVE</div>
     <div className="drazon-splash-progress" aria-hidden="true"><span/></div>
-    <div className="drazon-splash-loading">{t('در حال آماده‌سازی ژورنال شما','PREPARING YOUR JOURNAL')}</div>
+    <div className="drazon-splash-loading">{networkStatus==='offline'?t('لطفاً اتصال اینترنت خود را بررسی کنید','PLEASE CHECK YOUR INTERNET CONNECTION'):networkStatus==='checking'?t('در حال بررسی اتصال اینترنت…','CHECKING INTERNET CONNECTION…'):t('در حال آماده‌سازی ژورنال شما','PREPARING YOUR JOURNAL')}</div>
+    {networkStatus==='offline'&&<button type="button" className="drazon-network-retry" onClick={()=>{setNetworkStatus('checking');setNetworkRetry(value=>value+1);}}>{t('تلاش مجدد','TRY AGAIN')}</button>}
    </div>
    <div className="drazon-splash-footer">DRAZON TRADING <span>•</span> PRECISION · DISCIPLINE · EXCELLENCE</div>
   </div>}
