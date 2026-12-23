@@ -1,7 +1,7 @@
 {
   "appId": "com.drazon.journal",
   "appName": "DRAZON JOURNAL",
-  "webDir": ".output/public",
+  "webDir": "dist/client",
   "android": {
     "allowMixedContent": false
   }
