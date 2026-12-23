@@ -58,6 +58,8 @@ async function postFunction<T>(name: string, body: unknown, timeout = 20000): Pr
         web_link_invalid_or_used: "این لینک قبلاً استفاده شده یا اعتبار آن به پایان رسیده است.",
         source_device_inactive: "دستگاه اصلی این لایسنس دیگر فعال نیست.",
         web_session_invalid: "نشست نسخه وب معتبر نیست؛ دوباره از لینک فعال‌سازی استفاده کن.",
+        web_link_rejected: "درخواست اتصال از گوشی رد شد.",
+        web_link_request_expired: "مهلت تأیید درخواست اتصال تمام شد؛ لینک جدید بساز.",
         ai_busy: "مربی در این لحظه به‌خاطر شلوغی سرویس نمی‌تواند پاسخ بدهد. لطفاً حدود ۱۵ تا ۳۰ ثانیه صبر کن و دوباره تلاش کن.",
         ai_provider_error: "سرویس هوشمند فعلاً پاسخ نمی‌دهد. کمی بعد دوباره تلاش کن.",
         server_not_configured: "تنظیمات سرویس هوشمند کامل نیست.",
@@ -145,10 +147,18 @@ export async function redeemWebLicenseLink(token: string): Promise<ActivationRes
 export async function checkWebLicenseApproval(): Promise<ActivationResult> {
   const requestToken = localStorage.getItem(WEB_REQUEST_KEY);
   if (!requestToken) throw new Error("درخواست اتصال نسخه وب پیدا نشد.");
-  const result = await postFunction<ActivationResult>("journal-license-web-redeem", {
-    requestToken,
-    deviceId: getOrCreateDeviceId(),
-  });
+  let result: ActivationResult;
+  try {
+    result = await postFunction<ActivationResult>("journal-license-web-redeem", {
+      requestToken,
+      deviceId: getOrCreateDeviceId(),
+    });
+  } catch (error) {
+    if (error instanceof Error && (error.message === "درخواست اتصال از گوشی رد شد." || error.message === "مهلت تأیید درخواست اتصال تمام شد؛ لینک جدید بساز.")) {
+      localStorage.removeItem(WEB_REQUEST_KEY);
+    }
+    throw error;
+  }
   if (result.pending) return result;
   if (result.valid !== true || typeof result.sessionToken !== "string") {
     throw new Error("تأیید اتصال نسخه وب معتبر نیست.");
