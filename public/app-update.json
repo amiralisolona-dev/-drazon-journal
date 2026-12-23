@@ -1,11 +1,11 @@
 {
   "platform": "android",
-  "version": "1.0.0",
-  "webVersion": "1.0.0",
+  "version": "1.0.1",
+  "webVersion": "1.0.1",
   "minimumVersion": "1.0.0",
   "mandatory": false,
   "apkUrl": "https://github.com/amiralisolona-dev/-drazon-journal/releases/latest/download/DRAZON-JOURNAL.apk",
-  "releaseNotesFa": "نسخه اولیه اندروید DRAZON JOURNAL.",
-  "releaseNotesEn": "Initial Android release of DRAZON JOURNAL.",
+  "releaseNotesFa": "نسخه ۱.۰.۱: اصلاح آیکون رسمی برنامه با نماد اصلی اژدهای DRAZON.",
+  "releaseNotesEn": "Version 1.0.1: Updated the app launcher icon to the official DRAZON dragon emblem.",
   "publishedAt": "2026-12-23"
 }
