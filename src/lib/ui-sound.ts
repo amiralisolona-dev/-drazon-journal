@@ -6,13 +6,13 @@ export function playUiSound(enabled=true){
   const audio=new AudioContextClass();
   const oscillator=audio.createOscillator();
   const gain=audio.createGain();
-  oscillator.type='sine';
-  oscillator.frequency.setValueAtTime(620,audio.currentTime);
+  oscillator.type='triangle';
+  oscillator.frequency.setValueAtTime(880,audio.currentTime);
   gain.gain.setValueAtTime(0.0001,audio.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.11,audio.currentTime+0.008);
-  gain.gain.exponentialRampToValueAtTime(0.0001,audio.currentTime+0.075);
+  gain.gain.exponentialRampToValueAtTime(0.95,audio.currentTime+0.006);
+  gain.gain.exponentialRampToValueAtTime(0.0001,audio.currentTime+0.105);
   oscillator.connect(gain);gain.connect(audio.destination);
-  oscillator.start();oscillator.stop(audio.currentTime+0.085);
+  oscillator.start();oscillator.stop(audio.currentTime+0.115);
   oscillator.onended=()=>{void audio.close();};
  }catch{}
 }
