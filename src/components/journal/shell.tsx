@@ -1,13 +1,12 @@
 import {Link,useLocation} from '@tanstack/react-router';
-import {LayoutDashboard,BookOpen,ChartNoAxesCombined,Settings,Plus,Headset,MessageCircle,Sparkles} from 'lucide-react';
-import {useState,type ReactNode} from 'react';
+import {LayoutDashboard,BookOpen,ChartNoAxesCombined,Settings,Headset,Sparkles} from 'lucide-react';
+import {type ReactNode} from 'react';
 import {useJournal} from './provider';
-import {TradeEditor} from './trade-editor';
+
 
 export function JournalShell({children}:{children:ReactNode}){
  const {t,ready,error}=useJournal();
  const path=useLocation().pathname;
- const [adding,setAdding]=useState(false);
  const links=[
   {to:'/',icon:LayoutDashboard,fa:'خانه',en:'Home'},
   {to:'/trades',icon:BookOpen,fa:'معاملات',en:'Trades'},
@@ -27,8 +26,7 @@ export function JournalShell({children}:{children:ReactNode}){
   <nav className="bottom-nav" aria-label={t('ناوبری اصلی','Main navigation')}>
    <Link to="/" className={`bottom-nav-item ${path==='/'?'active':''}`}><LayoutDashboard/><span>{t('خانه','Home')}</span></Link>
    <Link to="/trades" className={`bottom-nav-item ${path==='/trades'?'active':''}`}><BookOpen/><span>{t('معاملات','Trades')}</span></Link>
-   <Link to="/coach" className={`bottom-nav-item ${path==='/coach'?'active':''}`}><Sparkles/><span>{t('مربی هوشمند','AI Coach')}</span></Link>
-   <button className="bottom-nav-add" onClick={()=>setAdding(true)} aria-label={t('ثبت معامله','Add trade')}><span><Plus size={27}/></span><small>{t('ثبت معامله','Add trade')}</small></button>
+   <Link to="/coach" className={`bottom-nav-item bottom-nav-ai ${path==='/coach'?'active':''}`}><span className="bottom-nav-ai-icon"><Sparkles size={24}/></span><span>DRAZON AI</span></Link>
    <Link to="/analytics" className={`bottom-nav-item ${path==='/analytics'?'active':''}`}><ChartNoAxesCombined/><span>{t('گزارش','Reports')}</span></Link>
    <Link to="/settings" className={`bottom-nav-item ${path==='/settings'?'active':''}`}><Settings/><span>{t('تنظیمات','Settings')}</span></Link>
   </nav>
