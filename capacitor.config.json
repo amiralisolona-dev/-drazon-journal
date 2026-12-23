@@ -3,6 +3,8 @@
   "appName": "DRAZON JOURNAL",
   "webDir": "www",
   "server": {
-    "androidScheme": "https"
+    "url": "https://drazon-journal-web.drazontrading-e52.workers.dev/",
+    "androidScheme": "https",
+    "cleartext": false
   }
 }
