@@ -23,6 +23,5 @@ export function JournalShell({children}:{children:ReactNode}){
    <Link to="/analytics" className={`bottom-nav-item ${path==='/analytics'?'active':''}`}><ChartNoAxesCombined/><span>{t('گزارش','Reports')}</span></Link>
    <Link to="/settings" className={`bottom-nav-item ${path==='/settings'?'active':''}`}><Settings/><span>{t('تنظیمات','Settings')}</span></Link>
   </nav>
-  <TradeEditor open={adding} onClose={()=>setAdding(false)}/>
  </div>;
 }
