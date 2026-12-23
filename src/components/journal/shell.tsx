@@ -1,6 +1,8 @@
 import {Link,useLocation} from '@tanstack/react-router';
 import {LayoutDashboard,BookOpen,ChartNoAxesCombined,Settings,Headset,Sparkles} from 'lucide-react';
 import {useEffect,useState,type ReactNode} from 'react';
+import {Capacitor} from '@capacitor/core';
+import {Megaphone,X,ArrowUpLeft} from 'lucide-react';
 import {useJournal} from './provider';
 
 // The splash stays visible for at least 12 seconds while the journal prepares underneath.
@@ -10,6 +12,18 @@ export function JournalShell({children}:{children:ReactNode}){
  const [showSplash,setShowSplash]=useState(true);
  const [leavingSplash,setLeavingSplash]=useState(false);
  const [minimumSplashTimeElapsed,setMinimumSplashTimeElapsed]=useState(false);
+ const [announcement,setAnnouncement]=useState<{id:string;titleFa?:string;titleEn?:string;bodyFa?:string;bodyEn?:string;actionLabelFa?:string;actionLabelEn?:string}|null>(null);
+ const [announcementDismissed,setAnnouncementDismissed]=useState(false);
+ useEffect(()=>{
+  if(!Capacitor.isNativePlatform())return;
+  let active=true;
+  fetch('/app-announcement.json?check='+Date.now(),{cache:'no-store'}).then(response=>{if(!response.ok)throw new Error('announcement_unavailable');return response.json();}).then(value=>{
+   if(!active||value?.enabled!==true||typeof value?.id!=='string')return;
+   setAnnouncement(value);
+   try{setAnnouncementDismissed(localStorage.getItem('drazon_dismissed_announcement_v1')===value.id);}catch{setAnnouncementDismissed(false);}
+  }).catch(()=>{});
+  return()=>{active=false;};
+ },[]);
  useEffect(()=>{
   const minimumDuration=window.setTimeout(()=>setMinimumSplashTimeElapsed(true),12000);
   return ()=>window.clearTimeout(minimumDuration);
@@ -30,6 +44,7 @@ export function JournalShell({children}:{children:ReactNode}){
    <header className="topbar">
     <div className="topbar-start"><img src="/drazon-symbol-real.svg" alt="DRAZON" style={{width:42,height:42,objectFit:"contain",display:"block"}}/><div className="topbar-brand-copy"><strong>DRAZON JOURNAL</strong><span>STAY AHEAD</span></div></div><a className="topbar-support" href="https://t.me/DRAZON_Support1" target="_blank" rel="noreferrer" aria-label={t("پشتیبانی تلگرام","Telegram support")} title={t("پشتیبانی","Support")}><Headset size={22} strokeWidth={1.9}/></a>
    </header>
+   {announcement&&!announcementDismissed&&<section className="app-announcement" role="status"><div className="app-announcement-icon"><Megaphone size={20}/></div><div className="app-announcement-copy"><strong>{t(announcement.titleFa||"اطلاعیه DRAZON",announcement.titleEn||"DRAZON announcement")}</strong><p>{t(announcement.bodyFa||"",announcement.bodyEn||"")}</p><Link to="/settings" className="app-announcement-action">{t(announcement.actionLabelFa||"رفتن به تنظیمات بروزرسانی",announcement.actionLabelEn||"Go to update settings")}<ArrowUpLeft size={15}/></Link></div><button type="button" className="app-announcement-close" aria-label={t("بستن اطلاعیه","Dismiss announcement")} onClick={()=>{setAnnouncementDismissed(true);try{localStorage.setItem("drazon_dismissed_announcement_v1",announcement.id);}catch{}}}><X size={17}/></button></section>}
    <main className="content">{error&&<div role="alert" className="error-banner">{error}</div>}{!ready?<div className="panel empty"><p>{t('در حال خواندن ژورنال…','Loading journal…')}</p><Link preload="intent" to="/settings">{t('بازیابی و راهنما','Recovery & help')}</Link></div>:children}</main>
    <footer className="main-footer"><span>DRAZON JOURNAL</span><span>{t('با آگاهی معامله کن. با انضباط رشد کن.','Trade with clarity. Grow with discipline.')}</span></footer>
   </div>
