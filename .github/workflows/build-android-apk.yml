@@ -1,4 +1,5 @@
 name: Build and publish DRAZON JOURNAL Android APK
+# Rebuild with the corrected DRAZON dragon launcher image.
 on:
   push:
     branches: [drazon-journal-web]
@@ -10,7 +11,7 @@ on:
       version:
         description: Release version
         required: true
-        default: "1.0.2"
+        default: "1.0.3"
         type: string
 permissions:
   contents: write
@@ -39,7 +40,7 @@ jobs:
       - name: Prepare fallback page
         run: |
           mkdir -p www
-          printf '%s\n' '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DRAZON JOURNAL</title><body style="background:#090909;color:#d8b45a;text-align:center;font:16px sans-serif"><h1>DRAZON JOURNAL</h1><p>برای اجرای برنامه اتصال اینترنت را بررسی کنید.</p></body></html>' > www/index.html
+          printf '%s\\n' '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DRAZON JOURNAL</title><body style="background:#090909;color:#d8b45a;text-align:center;font:16px sans-serif"><h1>DRAZON JOURNAL</h1><p>برای اجرای برنامه اتصال اینترنت را بررسی کنید.</p></body></html>' > www/index.html
       - name: Generate Android project
         run: npx cap add android
       - name: Sync Capacitor
@@ -73,15 +74,15 @@ jobs:
           cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
       - name: Set Android version
         env:
-          RELEASE_VERSION: ${{ inputs.version || '1.0.2' }}
+          RELEASE_VERSION: ${{ inputs.version || '1.0.3' }}
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
           python3 - <<'PY'
           import os,re
           p="android/app/build.gradle"
           s=open(p,encoding="utf-8").read()
-          s,n1=re.subn(r'versionCode\s*(?:=\s*)?\d+',f'versionCode {os.environ["BUILD_NUMBER"]}',s,count=1)
-          s,n2=re.subn(r'versionName\s*(?:=\s*)?"[^"]+"',f'versionName "{os.environ["RELEASE_VERSION"]}"',s,count=1)
+          s,n1=re.subn(r'versionCode\\s*(?:=\\s*)?\\d+',f'versionCode {os.environ["BUILD_NUMBER"]}',s,count=1)
+          s,n2=re.subn(r'versionName\\s*(?:=\\s*)?"[^"]+"',f'versionName "{os.environ["RELEASE_VERSION"]}"',s,count=1)
           if n1 != 1 or n2 != 1: raise SystemExit("Could not set Android version")
           open(p,"w",encoding="utf-8").write(s)
           PY
@@ -93,8 +94,8 @@ jobs:
       - name: Publish APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-v${{ inputs.version || '1.0.2' }}
-          name: DRAZON JOURNAL Android v${{ inputs.version || '1.0.2' }}
+          tag_name: android-v${{ inputs.version || '1.0.3' }}
+          name: DRAZON JOURNAL Android v${{ inputs.version || '1.0.3' }}
           target_commitish: drazon-journal-web
           files: DRAZON-JOURNAL.apk
           overwrite_files: true
