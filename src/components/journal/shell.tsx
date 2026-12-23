@@ -3,6 +3,7 @@ import {LayoutDashboard,BookOpen,ChartNoAxesCombined,Settings,Headset,Sparkles} 
 import {useEffect,useState,type ReactNode} from 'react';
 import {Capacitor} from '@capacitor/core';
 import {SplashScreen} from '@capacitor/splash-screen';
+import {playUiSound} from '@/lib/ui-sound';
 import {Megaphone,X,ArrowUpLeft} from 'lucide-react';
 import {useJournal} from './provider';
 
@@ -10,25 +11,17 @@ import {useJournal} from './provider';
 export function JournalShell({children}:{children:ReactNode}){
  const {t,ready,error,soundEnabled}=useJournal();
  const path=useLocation().pathname;
- function playNavigationSound(){
-  if(!soundEnabled)return;
-  try{
-   const audio=new AudioContext();
-   const oscillator=audio.createOscillator();
-   const gain=audio.createGain();
-   oscillator.type='sine';oscillator.frequency.setValueAtTime(620,audio.currentTime);
-   gain.gain.setValueAtTime(0.0001,audio.currentTime);
-   gain.gain.exponentialRampToValueAtTime(0.055,audio.currentTime+0.008);
-   gain.gain.exponentialRampToValueAtTime(0.0001,audio.currentTime+0.075);
-   oscillator.connect(gain);gain.connect(audio.destination);
-   oscillator.start();oscillator.stop(audio.currentTime+0.085);
-   oscillator.onended=()=>{void audio.close();};
-  }catch{}
- }
+ function playNavigationSound(){playUiSound(soundEnabled);}
  useEffect(()=>{
   if(!Capacitor.isNativePlatform())return;
-  // Keep the native launch screen visible until React has mounted its cinematic splash.
-  void SplashScreen.hide({fadeOutDuration:120}).catch(()=>{});
+  // Keep the native launch screen until the React splash is present and has painted.
+  let first=0,second=0;
+  const reveal=()=>{
+   if(!document.querySelector('.drazon-splash')){first=window.requestAnimationFrame(reveal);return;}
+   first=window.requestAnimationFrame(()=>{second=window.requestAnimationFrame(()=>{void SplashScreen.hide({fadeOutDuration:180}).catch(()=>{});});});
+  };
+  first=window.requestAnimationFrame(reveal);
+  return()=>{window.cancelAnimationFrame(first);window.cancelAnimationFrame(second);};
  },[]);
  const [showSplash,setShowSplash]=useState(true);
  const [leavingSplash,setLeavingSplash]=useState(false);
