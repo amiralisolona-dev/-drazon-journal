@@ -7,13 +7,6 @@ import {useJournal} from './provider';
 export function JournalShell({children}:{children:ReactNode}){
  const {t,ready,error}=useJournal();
  const path=useLocation().pathname;
- const links=[
-  {to:'/',icon:LayoutDashboard,fa:'خانه',en:'Home'},
-  {to:'/trades',icon:BookOpen,fa:'معاملات',en:'Trades'},
-  {to:'/coach',icon:MessageCircle,fa:'چت',en:'Chat'},
-  {to:'/analytics',icon:ChartNoAxesCombined,fa:'گزارش',en:'Reports'},
-  {to:'/settings',icon:Settings,fa:'تنظیمات',en:'Settings'}
- ] as const;
  return <div className="app-shell mobile-app-shell">
   <aside className="sidebar legacy-sidebar" aria-hidden="true"/>
   <div className="main-area">
