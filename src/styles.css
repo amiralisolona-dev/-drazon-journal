@@ -372,3 +372,28 @@ body{background:var(--background);color:var(--foreground)}
  .drazon-splash-cinematic:before{animation:none;opacity:.65}
  .drazon-splash-cinematic:after{animation:drazon-splash-spin 48s linear infinite}
 }
+
+
+/* DRAZON JOURNAL: 12-second intro with background preparation and lighter mobile animation */
+.drazon-splash-mark{animation:drazon-mark-arrive .72s cubic-bezier(.2,.8,.2,1) both!important}
+.drazon-splash-brand{animation:drazon-copy-arrive .42s ease .18s forwards!important}
+.drazon-splash-tagline{animation:drazon-copy-arrive .42s ease .32s forwards!important}
+.drazon-splash-progress{animation:drazon-copy-arrive .3s ease .42s forwards!important}
+.drazon-splash-progress span{animation:drazon-progress-fill 11.2s linear .55s forwards!important}
+.drazon-splash-loading{animation:drazon-copy-arrive .35s ease .48s forwards!important}
+.drazon-splash-footer{animation:drazon-copy-arrive .4s ease .5s forwards!important}
+@keyframes drazon-logo-pulse-lite{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes drazon-halo-pulse-lite{0%,100%{opacity:.58;transform:scale(.98)}50%{opacity:.92;transform:scale(1.035)}}
+@media(max-width:600px){
+ .drazon-splash-grid{animation:none!important;opacity:.08}
+ .drazon-splash-market{animation:none!important;opacity:.08}
+ .drazon-splash-beam{display:none!important}
+ .drazon-splash-energy{animation:none!important;opacity:.07;transform:translate(-50%,-50%) scale(1)}
+ .drazon-splash-cinematic:before{animation:none!important;opacity:.58}
+ .drazon-splash-cinematic:after{animation:drazon-splash-spin 48s linear infinite!important}
+ .drazon-splash-mark img{animation:drazon-logo-pulse-lite 3.8s ease-in-out .75s infinite!important;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--primary) 25%,transparent))!important;will-change:transform}
+ .drazon-splash-halo{animation:drazon-halo-pulse-lite 4s ease-in-out infinite!important;box-shadow:0 0 22px color-mix(in srgb,var(--primary) 12%,transparent),inset 0 0 20px color-mix(in srgb,var(--primary) 7%,transparent)!important}
+ .drazon-splash-orbit.orbit-one{animation:drazon-splash-spin 18s linear infinite!important}
+ .drazon-splash-orbit.orbit-two{animation:drazon-splash-spin 24s linear infinite reverse!important}
+ .drazon-splash-orbit.orbit-three,.drazon-splash-core-flare{display:none!important}
+}
