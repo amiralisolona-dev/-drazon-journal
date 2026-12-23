@@ -33,7 +33,7 @@ export function JournalShell({children}:{children:ReactNode}){
    if(checking||!active)return;
    checking=true;
    try{
-    const response=await fetch(`/icon.svg?drazon-network-check=${Date.now()}`,{method:'GET',cache:'no-store',credentials:'same-origin'});
+    const response=await fetch(`${window.location.origin}/?drazon-network-check=${Date.now()}`,{method:'GET',cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(7000)});
     if(!response.ok)throw new Error('network_unavailable');
     if(active)setNetworkStatus('online');
    }catch{
