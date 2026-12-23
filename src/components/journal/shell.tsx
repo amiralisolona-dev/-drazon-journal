@@ -27,7 +27,12 @@ export function JournalShell({children}:{children:ReactNode}){
  const [showSplash,setShowSplash]=useState(true);
  const [leavingSplash,setLeavingSplash]=useState(false);
  const [minimumSplashTimeElapsed,setMinimumSplashTimeElapsed]=useState(false);
- useEffect(()=>{\n  const root=document.documentElement;\n  if(showSplash){root.dataset['drazonSplashActive']='true';}\n  else{delete root.dataset['drazonSplashActive'];}\n  return()=>{delete root.dataset['drazonSplashActive'];};\n },[showSplash]);
+ useEffect(()=>{
+  const root=document.documentElement;
+  if(showSplash){root.dataset['drazonSplashActive']='true';}
+  else{delete root.dataset['drazonSplashActive'];}
+  return()=>{delete root.dataset['drazonSplashActive'];};
+ },[showSplash]);
  const [announcement,setAnnouncement]=useState<{id:string;titleFa?:string;titleEn?:string;bodyFa?:string;bodyEn?:string;actionLabelFa?:string;actionLabelEn?:string}|null>(null);
  const [announcementDismissed,setAnnouncementDismissed]=useState(false);
  useEffect(()=>{
