@@ -54,6 +54,26 @@ jobs:
             convert -size 2732x2732 xc:'#080808' /tmp/drazon-splash-base.png
             composite -gravity center /tmp/drazon-splash-mark.png /tmp/drazon-splash-base.png "$target"
           done
+      - name: Configure Android 12 native launch screen
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          p=Path("android/app/src/main/res/values/styles.xml")
+          tree=ET.parse(p)
+          root=tree.getroot()
+          launch=next((x for x in root.findall("style") if x.attrib.get("name")=="AppTheme.NoActionBarLaunch"),None)
+          if launch is None:
+            raise SystemExit("Capacitor launch theme was not found")
+          values={x.attrib.get("name"):x for x in launch.findall("item")}
+          for name,value in [("android:windowSplashScreenBackground","#080808"),("android:windowSplashScreenAnimatedIcon","@drawable/splash"),("android:windowSplashScreenIconBackgroundColor","#080808"),("android:windowSplashScreenAnimationDuration","0")]:
+            item=values.get(name)
+            if item is None:
+              item=ET.SubElement(launch,"item",{"name":name})
+            item.text=value
+          ET.indent(tree,space="    ")
+          tree.write(p,encoding="utf-8",xml_declaration=True)
+          PY
       - name: Generate launcher icons
         run: |
           sudo apt-get update
