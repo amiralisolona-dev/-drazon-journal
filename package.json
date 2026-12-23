@@ -109,7 +109,7 @@
   "engines": {
     "node": ">=22"
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "main": "desktop/main.cjs",
   "build": {
     "appId": "com.drazontrading.journal",
