@@ -4,6 +4,7 @@ import {type ReactNode} from 'react';
 import {useJournal} from './provider';
 
 
+// Five balanced destinations: DRAZON AI is the central primary action.
 export function JournalShell({children}:{children:ReactNode}){
  const {t,ready,error}=useJournal();
  const path=useLocation().pathname;
