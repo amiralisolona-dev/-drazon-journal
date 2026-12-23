@@ -75,8 +75,16 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick
           mkdir -p /tmp/drazon-icons
-          cp assets/drazon-dragon-icon.png /tmp/drazon-source.png
-          convert /tmp/drazon-source.png -resize 432x432 /tmp/drazon-icons/icon.png
+          python3 - <<'PY'
+          import base64, re
+          svg = open("drazon-emblem.svg", encoding="utf-8").read()
+          match = re.search(r'data:image/webp;base64,([A-Za-z0-9+/=]+)', svg)
+          if not match:
+              raise SystemExit("Embedded DRAZON emblem image was not found")
+          data = base64.b64decode(match.group(1), validate=True)
+          open("/tmp/drazon-source.webp", "wb").write(data)
+          PY
+          convert /tmp/drazon-source.webp -resize 432x432 /tmp/drazon-icons/icon.png
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             case "$density" in
               mdpi) size=48; adaptive=108 ;;
