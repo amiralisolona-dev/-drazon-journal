@@ -9,44 +9,57 @@ export function ReportCoach(){
  const [input,setInput]=useState('');
  const [error,setError]=useState('');
  const [sending,setSending]=useState(false);
+ const [retryMessage,setRetryMessage]=useState('');
  const bodyRef=useRef<HTMLDivElement>(null);
  const m=metrics(data.trades);
  const visibleMessages=data.messages.slice(-40);
- useEffect(()=>{const el=bodyRef.current;if(el)el.scrollTop=el.scrollHeight;},[data.messages,sending,error]);
- async function send(e?:FormEvent){
+ useEffect(()=>{const el=bodyRef.current;if(el)el.scrollTo({top:el.scrollHeight,behavior:'smooth'});},[data.messages,sending,error]);
+ async function send(e?:FormEvent, retryText?:string){
   e?.preventDefault();
-  const question=input.trim();
+  const question=(retryText??input).trim();
   if(!question||sending)return;
   setError('');
   setSending(true);
-  const wantsJournalContext=/(ژورنال|معامل|عملکرد|سود|زیان|گزارش|اشتباه|تحلیل|چارت|نمودار|ستاپ|برد|باخت|trade|journal|performance|profit|loss|analy[sz]|chart|setup|win rate)/i.test(question);
-  const context=wantsJournalContext?{
-   overview:{loggedTrades:data.trades.length,closedTrades:m.count,wins:m.wins,losses:m.losses,winRate:m.winRate,netPnl:m.total,averageWin:m.averageWin,averageLoss:m.averageLoss,profitFactor:m.profitFactor,expectancy:m.expectancy,maxDrawdown:m.drawdown,maxWinStreak:m.maxWinStreak,maxLossStreak:m.maxLossStreak},
-   trades:data.trades.slice(-80).map(x=>({symbol:x.symbol,market:x.market,direction:x.direction,entry:x.entry,exit:x.exit,stop:x.stop,target:x.target,volume:x.volume,contract:x.contract,risk:x.risk,setup:x.setup,session:x.session,emotion:x.emotion,adherence:x.adherence,notes:x.notes,openedAt:x.openedAt,closedAt:x.closedAt,closed:x.exit!==null})),
-   reflections:data.notes.slice(-40).map(x=>({date:x.date,mood:x.mood,text:x.text}))
-  }:{};
-  const screenshots=wantsJournalContext?data.trades.filter(x=>x.screenshot).slice(-2):[];
-  const images=screenshots.map(x=>({label:[x.symbol,x.setup,x.openedAt].filter(Boolean).join(' · '),dataUrl:x.screenshot}));
+  const isRetry=Boolean(retryText);
+  const userMessage={role:'user' as const,content:question};
+  const baseMessages=data.messages.slice(-499);
   try{
-   const answer=await askCoach({message:question,history:data.messages.slice(-20),context,images});
-   const saved=saveMessages([...data.messages.slice(-498),{role:'user',content:question},{role:'assistant',content:answer}]);
-   if(!saved)throw new Error(t('ذخیره گفتگو انجام نشد. ابتدا نسخه پشتیبان بگیر.','The conversation could not be saved. Export a backup and try again.'));
-   setInput('');
+   if(!isRetry){
+    const saved=saveMessages([...baseMessages,userMessage]);
+    if(!saved)throw new Error(t('ذخیره پیام انجام نشد. ابتدا نسخه پشتیبان بگیر.','The message could not be saved. Export a backup and try again.'));
+    setInput('');
+   }
+   setRetryMessage(question);
+   const wantsJournalContext=/(ژورنال|معامل|عملکرد|سود|زیان|گزارش|اشتباه|تحلیل|چارت|نمودار|ستاپ|برد|باخت|trade|journal|performance|profit|loss|analy[sz]|chart|setup|win rate)/i.test(question);
+   const context=wantsJournalContext?{
+    overview:{loggedTrades:data.trades.length,closedTrades:m.count,wins:m.wins,losses:m.losses,winRate:m.winRate,netPnl:m.total,averageWin:m.averageWin,averageLoss:m.averageLoss,profitFactor:m.profitFactor,expectancy:m.expectancy,maxDrawdown:m.drawdown,maxWinStreak:m.maxWinStreak,maxLossStreak:m.maxLossStreak},
+    trades:data.trades.slice(-80).map(x=>({symbol:x.symbol,market:x.market,direction:x.direction,entry:x.entry,exit:x.exit,stop:x.stop,target:x.target,volume:x.volume,contract:x.contract,risk:x.risk,setup:x.setup,session:x.session,emotion:x.emotion,adherence:x.adherence,notes:x.notes,openedAt:x.openedAt,closedAt:x.closedAt,closed:x.exit!==null})),
+    reflections:data.notes.slice(-40).map(x=>({date:x.date,mood:x.mood,text:x.text}))
+   }:{};
+   const screenshots=wantsJournalContext?data.trades.filter(x=>x.screenshot).slice(-2):[];
+   const images=screenshots.map(x=>({label:[x.symbol,x.setup,x.openedAt].filter(Boolean).join(' · '),dataUrl:x.screenshot}));
+   const [answer]=await Promise.all([
+    askCoach({message:question,history:baseMessages.slice(-20),context,images}),
+    new Promise(resolve=>setTimeout(resolve,1600))
+   ]);
+   const saved=saveMessages([...baseMessages,userMessage,{role:'assistant',content:answer}]);
+   if(!saved)throw new Error(t('ذخیره پاسخ انجام نشد. فضای دستگاه را بررسی کن.','The reply could not be saved. Check device storage.'));
+   setRetryMessage('');
   }catch(err){
    setError(err instanceof Error?err.message:t('ارتباط با مربی برقرار نشد.','Could not connect to the coach.'));
   }finally{setSending(false);}
  }
  return <section className="coach-chat-page">
-  <div className="report-coach-heading"><div><span className="eyebrow">DRAZON INTELLIGENCE</span><h1>{t('گفت‌وگو با مربی هوشمند','Chat with DRAZON AI')}</h1><p>{t('راحت و طبیعی صحبت کن؛ هر وقت هم خواستی درباره ترید و ژورنالت بپرس.','Talk naturally, and ask about trading or your journal whenever you like.')}</p></div><div className="ai-icon small"><Sparkles size={20}/></div></div>
+  <div className="report-coach-heading"><div><span className="eyebrow">DRAZON INTELLIGENCE</span><h1>{t('گفت‌وگو با مربی هوشمند','Chat with DRAZON AI')}</h1><p>{t('دستیار تخصصی ترید و بازارهای مالی','Your dedicated trading and markets assistant')}</p></div><div className="ai-icon small"><Sparkles size={20}/></div></div>
   <div className="panel chat-panel coach-chat-full">
-   <div className="panel-header"><div className="chat-title"><div className="ai-icon small"><Sparkles size={20}/></div><div><h2>DRAZON AI</h2><p>{t('گفت‌وگوی دوستانه و تخصصی','Your everyday AI conversation')}</p></div></div><div className="chat-header-actions"><span className="chat-count">{t(String(visibleMessages.length)+' از ۴۰ پیام اخیر',String(visibleMessages.length)+' of the latest 40 messages')}</span><button className="icon-btn" type="button" aria-label={t('پاک کردن گفتگو','Clear chat')} title={t('پاک کردن گفتگو','Clear chat')} onClick={()=>{if(confirm(t('تاریخچه این گفتگو پاک شود؟','Clear this chat history?')))saveMessages([]);}}><Trash2 size={18}/></button></div></div>
+   <div className="panel-header"><div className="chat-title"><div className="ai-icon small"><Sparkles size={20}/></div><div><h2>DRAZON AI</h2><p>{t('همراه هوشمند معاملاتی تو','Your intelligent trading companion')}</p></div></div><div className="chat-header-actions"><span className="chat-count">{t(String(visibleMessages.length)+' از ۴۰ پیام اخیر',String(visibleMessages.length)+' of the latest 40 messages')}</span><button className="icon-btn" type="button" aria-label={t('پاک کردن گفتگو','Clear chat')} title={t('پاک کردن گفتگو','Clear chat')} onClick={()=>{if(confirm(t('تاریخچه این گفتگو پاک شود؟','Clear this chat history?'))){saveMessages([]);setError('');setRetryMessage('');}}}><Trash2 size={18}/></button></div></div>
    <div className="chat-body coach-chat-body" ref={bodyRef}>
-    {!visibleMessages.length?<div className="coach-welcome"><div className="ai-icon"><Sparkles size={29}/></div><h2>{t('سلام! خوش اومدی 👋','Hey! Good to see you 👋')}</h2><p>{t('هر چیزی دوست داری بگو؛ از احوال‌پرسی و گپ روزمره تا سؤال‌های تخصصی ترید. من هم طبیعی و متناسب با حرفت جواب می‌دم.','Start with anything — a simple hello, everyday conversation, or a detailed trading question. I’ll follow your lead.')}</p></div>:visibleMessages.map((message,i)=><div className={'chat-message '+message.role} key={data.messages.length-visibleMessages.length+i}><strong>{message.role==='assistant'?'DRAZON AI':t('شما','You')}</strong><p>{message.content}</p></div>)}
-    {sending&&<div className="chat-message assistant chat-pending"><strong>DRAZON AI</strong><p>{t('دارم جوابت رو آماده می‌کنم…','Thinking…')}</p></div>}
-    {error&&<div role="alert" className="chat-error"><AlertCircle size={18}/><p>{error}</p><button className="text-button" type="button" onClick={()=>void send()}><RotateCcw size={15}/>{t('تلاش مجدد','Retry')}</button></div>}
+    {!visibleMessages.length?<div className="coach-welcome"><div className="ai-icon"><Sparkles size={29}/></div><h2>{t('سلام! خوش اومدی 👋','Hey! Good to see you 👋')}</h2><p>{t('درباره بازار، تحلیل، استراتژی یا عملکرد معاملاتت هر سؤالی داری بپرس.','Ask about markets, analysis, strategy, or your trading performance.')}</p></div>:visibleMessages.map((message,i)=><div className={'chat-message '+message.role} key={data.messages.length-visibleMessages.length+i}><strong>{message.role==='assistant'?'DRAZON AI':t('شما','You')}</strong><p>{message.content}</p></div>)}
+    {sending&&<div className="chat-message assistant chat-pending" role="status" aria-label={t('در حال نوشتن پاسخ','Assistant is typing')}><strong>DRAZON AI</strong><div className="typing-indicator"><i/><i/><i/></div></div>}
+    {error&&<div role="alert" className="chat-error"><AlertCircle size={18}/><p>{error}</p><button className="text-button" type="button" onClick={()=>void send(undefined,retryMessage)} disabled={!retryMessage||sending}><RotateCcw size={15}/>{t('تلاش مجدد','Retry')}</button></div>}
    </div>
    <div className="connection-notice"><LockKeyhole size={14}/>{t('گفتگو روی همین دستگاه ذخیره می‌شود • بدون نیاز به لایسنس','Chat is stored on this device • no license required')}</div>
-   <form className="chat-composer coach-chat-composer" onSubmit={send}><textarea aria-label={t('پیام خود را بنویس','Write a message')} value={input} onChange={e=>setInput(e.target.value)} placeholder={t('پیامت رو اینجا بنویس…','Write your message…')} rows={2}/><button className="primary-btn" type="submit" disabled={!input.trim()||sending} aria-label={t('ارسال پیام','Send message')}>{sending?t('در حال ارسال…','Sending…'):<Send size={18}/>}</button></form>
+   <form className="chat-composer coach-chat-composer" onSubmit={send}><textarea aria-label={t('پیام خود را بنویس','Write a message')} value={input} onChange={e=>setInput(e.target.value)} placeholder={t('پیامت رو اینجا بنویس…','Write your message…')} rows={2}/><button className="primary-btn" type="submit" disabled={!input.trim()||sending} aria-label={t('ارسال پیام','Send message')}><Send size={18}/></button></form>
    <p className="chat-disclaimer">{t('پاسخ‌های معاملاتی برای کمک به تصمیم‌گیری هستند و تضمین سود یا سیگنال قطعی نیستند.','Trading responses are informational and do not guarantee profits or certain signals.')}</p>
   </div>
  </section>;
