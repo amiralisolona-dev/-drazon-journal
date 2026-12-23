@@ -2,9 +2,10 @@
   "appId": "com.drazon.journal",
   "appName": "DRAZON JOURNAL",
   "webDir": "www",
+  "androidScheme": "https",
   "plugins": {
     "SplashScreen": {
-      "launchAutoHide": false,
+      "launchAutoHide": true,
       "launchShowDuration": 0,
       "backgroundColor": "#080808",
       "androidSplashResourceName": "splash",
