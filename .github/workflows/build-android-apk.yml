@@ -1,20 +1,16 @@
-name: Build DRAZON JOURNAL Android APK
+name: Build and publish DRAZON JOURNAL Android APK
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "index.html"
-      - "sw.js"
-      - "manifest.webmanifest"
-      - "icon.svg"
-      - "assets/drazon-journal-logo.jpg.b64"
-      - "package.json"
-      - "capacitor.config.json"
-      - ".github/workflows/build-android-apk.yml"
+    inputs:
+      version:
+        description: "Release version (example: 1.0.0)"
+        required: true
+        default: "1.0.0"
+        type: string
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -23,64 +19,124 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Node
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: "22"
+          cache: "npm"
 
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
-      - name: Prepare web assets
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Install Capacitor 8
+        run: npm install --no-save --package-lock=false --legacy-peer-deps @capacitor/core@8.7.1 @capacitor/cli@8.7.1 @capacitor/android@8.7.1
+
+      - name: Prepare local fallback page
         run: |
           mkdir -p www
-          cp index.html manifest.webmanifest icon.svg www/
-
-      - name: Install pinned dependencies
-        run: npm install --package-lock-only && npm ci
+          cat > www/index.html <<'HTML'
+          <!doctype html>
+          <html lang="fa" dir="rtl">
+            <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DRAZON JOURNAL</title></head>
+            <body style="margin:0;background:#090909;color:#d8b45a;font:16px sans-serif;display:grid;min-height:100vh;place-items:center;text-align:center">
+              <main><h1>DRAZON JOURNAL</h1><p>برای اجرای برنامه اتصال اینترنت را بررسی کنید.</p><p>Check your internet connection to open DRAZON JOURNAL.</p></main>
+            </body>
+          </html>
+          HTML
 
       - name: Generate Android project
         run: npx cap add android
 
-      - name: Generate branded Android launcher icons
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Generate branded launcher icons
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick
-          mkdir -p assets
-          base64 -d assets/drazon-journal-logo.jpg.b64 > assets/drazon-journal-logo.jpg
-          convert -background "#080807" assets/drazon-journal-logo.jpg -resize 1024x1024^ -gravity center -extent 1024x1024 assets/icon-only.png
-          convert -background "#080807" assets/drazon-journal-logo.jpg -resize 512x512 -gravity center -extent 512x512 assets/splash.png
-          npx --yes @capacitor/assets generate --android --assetPath assets
-
-      - name: Sync app assets
-        run: npx cap sync android
-
-      - name: Replace adaptive launcher foreground
-        run: |
-          convert assets/drazon-journal-logo.jpg -resize 310x310 -gravity center -background "#080807" -extent 432x432 assets/launcher-foreground.png
+          mkdir -p /tmp/drazon-icons
+          convert public/drazon-logo.jpg -resize 432x432^ -gravity center -extent 432x432 /tmp/drazon-icons/icon.png
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             case "$density" in
-              mdpi) size=108 ;;
-              hdpi) size=162 ;;
-              xhdpi) size=216 ;;
-              xxhdpi) size=324 ;;
-              xxxhdpi) size=432 ;;
+              mdpi) size=48; adaptive=108 ;;
+              hdpi) size=72; adaptive=162 ;;
+              xhdpi) size=96; adaptive=216 ;;
+              xxhdpi) size=144; adaptive=324 ;;
+              xxxhdpi) size=192; adaptive=432 ;;
             esac
-            mkdir -p "android/app/src/main/res/mipmap-$density"
-            convert assets/launcher-foreground.png -resize ${size}x${size} "android/app/src/main/res/mipmap-$density/ic_launcher_foreground.png"
+            dir="android/app/src/main/res/mipmap-$density"
+            mkdir -p "$dir"
+            convert /tmp/drazon-icons/icon.png -resize ${size}x${size} "$dir/ic_launcher.png"
+            convert /tmp/drazon-icons/icon.png -resize ${size}x${size} "$dir/ic_launcher_round.png"
+            convert /tmp/drazon-icons/icon.png -resize ${adaptive}x${adaptive} "$dir/ic_launcher_foreground.png"
           done
 
-      - name: Build installable debug APK
-        working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+      - name: Set Android version and release signing
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          BUILD_NUMBER: ${{ github.run_number }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64" || (echo "Missing ANDROID_KEYSTORE_BASE64 secret" && exit 1)
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || (echo "Missing ANDROID_KEYSTORE_PASSWORD secret" && exit 1)
+          test -n "$ANDROID_KEY_ALIAS" || (echo "Missing ANDROID_KEY_ALIAS secret" && exit 1)
+          test -n "$ANDROID_KEY_PASSWORD" || (echo "Missing ANDROID_KEY_PASSWORD secret" && exit 1)
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/drazon-release.jks
+          python3 - <<'PY'
+          import os, re
+          p = "android/app/build.gradle"
+          s = open(p, encoding="utf-8").read()
+          s, n1 = re.subn(r'versionCode\s*(?:=\s*)?\d+', f'versionCode {os.environ["BUILD_NUMBER"]}', s, count=1)
+          s, n2 = re.subn(r'versionName\s*(?:=\s*)?"[^"]+"', f'versionName "{os.environ["RELEASE_VERSION"]}"', s, count=1)
+          if n1 != 1 or n2 != 1:
+              raise SystemExit("Could not safely set Android versionCode/versionName")
+          s += """
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file("drazon-release.jks")
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
+              }
+          }
+          """
+          open(p, "w", encoding="utf-8").write(s)
+          PY
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - name: Build signed release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk DRAZON-JOURNAL.apk
+
+      - name: Publish stable download release
+        uses: softprops/action-gh-release@v2
         with:
-          name: DRAZON-JOURNAL-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 31
+          tag_name: android-v${{ inputs.version }}
+          name: DRAZON JOURNAL Android v${{ inputs.version }}
+          target_commitish: drazon-journal-web
+          files: DRAZON-JOURNAL.apk
+          overwrite_files: true
+          make_latest: true
+          fail_on_unmatched_files: true
