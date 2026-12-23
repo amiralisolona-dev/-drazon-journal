@@ -5,10 +5,12 @@ import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 
+const androidOfflineBuild = process.env.DRAZON_ANDROID_BUILD === "1";
+
 export default defineConfig({
   plugins: [
-    cloudflare({ viteEnvironment: { name: "ssr" } }),
-    tanstackStart(),
+    ...(!androidOfflineBuild ? [cloudflare({ viteEnvironment: { name: "ssr" } })] : []),
+    tanstackStart(androidOfflineBuild ? { spa: { enabled: true } } : {}),
     viteReact(),
     tailwindcss(),
     tsconfigPaths(),
