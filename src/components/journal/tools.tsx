@@ -40,8 +40,18 @@ export function SettingsPage(){
  const [pending,setPending]=useState<Backup|null>(null),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [licenseCode,setLicenseCode]=useState(''),[licenseInfo,setLicenseInfo]=useState(getStoredLicense),[activating,setActivating]=useState(false);
  const [appVersion,setAppVersion]=useState('1.0.0'),[updateInfo,setUpdateInfo]=useState<AppUpdateInfo|null>(null),[checkingUpdate,setCheckingUpdate]=useState(false),[updateError,setUpdateError]=useState('');
- useEffect(()=>{const stored=getStoredLicense();setLicenseInfo(stored);if(stored)void validateStoredLicense().then(()=>setLicenseInfo(getStoredLicense())).catch(()=>setLicenseInfo(null));},[]);
- useEffect(()=>{let active=true;void loadAppUpdate().then(({info,installedVersion})=>{if(active){setUpdateInfo(info);setAppVersion(installedVersion);}}).catch(()=>{if(active)setUpdateError(t('بررسی نسخه جدید در حال حاضر ممکن نیست.','Could not check for updates right now.'));});return()=>{active=false;};},[]);
+ // Keep the settings screen responsive: non-essential network checks start after the first paint.
+ useEffect(()=>{
+  let active=true;
+  const timer=window.setTimeout(()=>{
+   if(!active)return;
+   const stored=getStoredLicense();
+   setLicenseInfo(stored);
+   if(stored)void validateStoredLicense().then(()=>{if(active)setLicenseInfo(getStoredLicense());}).catch(()=>{if(active)setLicenseInfo(null);});
+   void loadAppUpdate().then(({info,installedVersion})=>{if(active){setUpdateInfo(info);setAppVersion(installedVersion);}}).catch(()=>{if(active)setUpdateError(t('بررسی نسخه جدید در حال حاضر ممکن نیست.','Could not check for updates right now.'));});
+  },450);
+  return()=>{active=false;window.clearTimeout(timer);};
+ },[]);
  async function checkForUpdate(){setCheckingUpdate(true);setUpdateError('');try{const {info,installedVersion}=await loadAppUpdate();setUpdateInfo(info);setAppVersion(installedVersion);}catch{setUpdateError(t('اتصال به سرور به‌روزرسانی برقرار نشد. دوباره تلاش کن.','Could not reach the update server. Please try again.'));}finally{setCheckingUpdate(false);}}
  async function downloadAppUpdate(){if(!updateInfo?.apkUrl)return;try{if(Capacitor.isNativePlatform())await Browser.open({url:updateInfo.apkUrl,toolbarColor:'#111111'});else window.open(updateInfo.apkUrl,'_blank','noopener,noreferrer');}catch{window.open(updateInfo.apkUrl,'_blank','noopener,noreferrer');}}
  async function submitLicense(e:FormEvent){e.preventDefault();setActivating(true);setError('');setNotice('');try{await activateLicense(licenseCode);setLicenseInfo(getStoredLicense());setLicenseCode('');setNotice(t('لایسنس با موفقیت روی این دستگاه فعال شد.','License successfully activated on this device.'));}catch(err){setError(err instanceof Error?err.message:t('فعال‌سازی لایسنس انجام نشد.','License activation failed.'));}finally{setActivating(false);}}
