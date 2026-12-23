@@ -36,7 +36,7 @@ jobs:
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
       - name: Install Capacitor
-        run: npm install --no-save --package-lock=false --legacy-peer-deps @capacitor/core@8.7.1 @capacitor/cli@8.7.1 @capacitor/android@8.7.1 @capacitor/app@8.1.2 @capacitor/browser@8.0.5
+        run: npm install --no-save --package-lock=false --legacy-peer-deps @capacitor/core@8.7.1 @capacitor/cli@8.7.1 @capacitor/android@8.7.1 @capacitor/app@8.1.2 @capacitor/browser@8.0.5 @capacitor/splash-screen@8.0.2
       - name: Prepare fallback page
         run: |
           mkdir -p www
@@ -45,6 +45,16 @@ jobs:
         run: npx cap add android
       - name: Sync Capacitor
         run: npx cap sync android
+      - name: Generate native launch splash assets
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick librsvg2-bin
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/drawable-land
+          rsvg-convert -w 620 -h 620 public/drazon-symbol-real.svg -o /tmp/drazon-splash-mark.png
+          for target in android/app/src/main/res/drawable/splash.png android/app/src/main/res/drawable-land/splash.png; do
+            convert -size 2732x2732 xc:'#080808' /tmp/drazon-splash-base.png
+            composite -gravity center /tmp/drazon-splash-mark.png /tmp/drazon-splash-base.png "$target"
+          done
       - name: Generate launcher icons
         run: |
           sudo apt-get update
