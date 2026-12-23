@@ -2,12 +2,6 @@
   "appId": "com.drazon.journal",
   "appName": "DRAZON JOURNAL",
   "webDir": "www",
-  "server": {
-    "url": "https://drazon-journal-web.drazontrading-e52.workers.dev/",
-    "androidScheme": "https",
-    "cleartext": false,
-    "errorPath": "offline.html"
-  },
   "plugins": {
     "SplashScreen": {
       "launchAutoHide": false,
