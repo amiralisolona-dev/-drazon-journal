@@ -75,7 +75,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick
           mkdir -p /tmp/drazon-icons
-          base64 --decode assets/drazon-dragon-icon.png > /tmp/drazon-source.png
+          cp assets/drazon-dragon-icon.png /tmp/drazon-source.png
           # Keep the original gold dragon only: transparent background, no ring, no wordmark.
           # The dragon artwork is already padded inside the 512px canvas for Android's adaptive-icon safe zone.
           convert /tmp/drazon-source.png -resize 432x432 /tmp/drazon-icons/icon.png
