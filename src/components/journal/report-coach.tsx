@@ -4,6 +4,23 @@ import {useJournal} from './provider';
 import {metrics} from '@/lib/journal';
 import {askCoach} from '@/lib/integration';
 
+
+function formatInline(text:string){
+ return text.split(/(\\*\\*[^*]+\\*\\*|`[^`]+`|\\*[^*]+\\*)/g).map((part,index)=>{
+  if(part.startsWith('**')&&part.endsWith('**'))return <strong key={index}>{part.slice(2,-2)}</strong>;
+  if(part.startsWith('`')&&part.endsWith('`'))return <code key={index}>{part.slice(1,-1)}</code>;
+  if(part.startsWith('*')&&part.endsWith('*'))return <em key={index}>{part.slice(1,-1)}</em>;
+  return part;
+ });
+}
+function MessageContent({content}:{content:string}){
+ const cleaned=content.replace(/```[\\w-]*\\n?/g,'').replace(/```/g,'').replace(/\\\\(?:b|w|d)(?=\\s|[,.;:!?)]|$)/g,'').replace(/\\\\n/g,'\\n').trim();
+ const blocks:React.ReactNode[]=[];let items:string[]=[];let kind:'ul'|'ol'|null=null;
+ const flush=()=>{if(!kind||!items.length)return;const children=items.map((item,i)=><li key={i}>{formatInline(item)}</li>);blocks.push(kind==='ol'?<ol key={'list'+blocks.length}>{children}</ol>:<ul key={'list'+blocks.length}>{children}</ul>);items=[];kind=null;};
+ cleaned.split('\\n').forEach((raw,index)=>{const line=raw.trim();if(!line){flush();return;}const bullet=line.match(/^(?:[-*•])\\s+(.+)/),numbered=line.match(/^\\d+[.)]\\s+(.+)/);if(bullet||numbered){const next=bullet?'ul':'ol';if(kind&&kind!==next)flush();kind=next;items.push((bullet??numbered)![1]);return;}flush();const heading=line.match(/^#{1,3}\\s+(.+)/);blocks.push(heading?<h3 key={'h'+index}>{formatInline(heading[1])}</h3>:<p key={'p'+index}>{formatInline(line)}</p>);});flush();
+ return <div className="chat-rich-content">{blocks}</div>;
+}
+
 export function ReportCoach(){
  const {data,t,saveMessages}=useJournal();
  const [input,setInput]=useState('');
@@ -59,7 +76,7 @@ export function ReportCoach(){
    <div className="panel-header"><div className="chat-title"><div className="ai-icon small"><Sparkles size={20}/></div><div><h2>DRAZON AI</h2><p>{t('همراه هوشمند معاملاتی تو','Your intelligent trading companion')}</p></div></div><div className="chat-header-actions"><span className="chat-count">{t(String(visibleMessages.length)+' از ۴۰ پیام اخیر',String(visibleMessages.length)+' of the latest 40 messages')}</span><button className="icon-btn" type="button" aria-label={t('پاک کردن گفتگو','Clear chat')} title={t('پاک کردن گفتگو','Clear chat')} onClick={()=>{if(confirm(t('تاریخچه این گفتگو پاک شود؟','Clear this chat history?'))){saveMessages([]);setError('');setRetryMessage('');}}}><Trash2 size={18}/></button></div></div>
    <div className="coach-chat-scroll-wrap">
    <div className="chat-body coach-chat-body" ref={bodyRef} onScroll={handleChatScroll}>
-    {!visibleMessages.length?<div className="coach-welcome"><div className="ai-icon"><Sparkles size={29}/></div><h2>{t('سلام! خوش اومدی 👋','Hey! Good to see you 👋')}</h2><p>{t('درباره بازار، تحلیل، استراتژی یا عملکرد معاملاتت هر سؤالی داری بپرس.','Ask about markets, analysis, strategy, or your trading performance.')}</p></div>:visibleMessages.map((message,i)=><div className={'chat-message '+message.role} key={data.messages.length-visibleMessages.length+i}><strong>{message.role==='assistant'?'DRAZON AI':t('شما','You')}</strong><p>{message.content}</p></div>)}
+    {!visibleMessages.length?<div className="coach-welcome"><div className="ai-icon"><Sparkles size={29}/></div><h2>{t('سلام! خوش اومدی 👋','Hey! Good to see you 👋')}</h2><p>{t('درباره بازار، تحلیل، استراتژی یا عملکرد معاملاتت هر سؤالی داری بپرس.','Ask about markets, analysis, strategy, or your trading performance.')}</p></div>:visibleMessages.map((message,i)=><div className={'chat-message '+message.role} key={data.messages.length-visibleMessages.length+i}><strong>{message.role==='assistant'?'DRAZON AI':t('شما','You')}</strong><MessageContent content={message.content}/></div>)}
     {sending&&<div className="chat-message assistant chat-pending" role="status" aria-label={t('در حال نوشتن پاسخ','Assistant is typing')}><strong>DRAZON AI</strong><div className="typing-indicator"><i/><i/><i/></div></div>}
     {error&&<div role="alert" className="chat-error"><AlertCircle size={18}/><p>{error}</p><button className="text-button" type="button" onClick={()=>void send(undefined,retryMessage)} disabled={!retryMessage||sending}><RotateCcw size={15}/>{t('تلاش مجدد','Retry')}</button></div>}
    </div>
