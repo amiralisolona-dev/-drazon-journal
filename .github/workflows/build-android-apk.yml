@@ -1,6 +1,4 @@
 name: Build and publish DRAZON JOURNAL Android APK
-# v1.0.2 transparent dragon emblem and optimized Android adaptive icon
-
 on:
   push:
     branches: [drazon-journal-web]
@@ -10,74 +8,46 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version (example: 1.0.0)"
+        description: Release version
         required: true
         default: "1.0.2"
         type: string
-
 permissions:
   contents: write
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: "22"
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
-
       - name: Prepare Android SDK
-        shell: bash
         run: |
           SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
-          if [ -z "$SDKMANAGER" ]; then
-            echo "Android SDK command-line tools were not found"
-            exit 1
-          fi
+          test -n "$SDKMANAGER"
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
-
-      - name: Install Capacitor 8
+      - name: Install Capacitor
         run: npm install --no-save --package-lock=false --legacy-peer-deps @capacitor/core@8.7.1 @capacitor/cli@8.7.1 @capacitor/android@8.7.1 @capacitor/app@8.1.2 @capacitor/browser@8.0.5
-
-      - name: Prepare local fallback page
+      - name: Prepare fallback page
         run: |
           mkdir -p www
-          cat > www/index.html <<'HTML'
-          <!doctype html>
-          <html lang="fa" dir="rtl">
-            <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DRAZON JOURNAL</title></head>
-            <body style="margin:0;background:#090909;color:#d8b45a;font:16px sans-serif;display:grid;min-height:100vh;place-items:center;text-align:center">
-              <main><h1>DRAZON JOURNAL</h1><p>برای اجرای برنامه اتصال اینترنت را بررسی کنید.</p><p>Check your internet connection to open DRAZON JOURNAL.</p></main>
-            </body>
-          </html>
-          HTML
-
+          printf '%s\n' '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DRAZON JOURNAL</title><body style="background:#090909;color:#d8b45a;text-align:center;font:16px sans-serif"><h1>DRAZON JOURNAL</h1><p>برای اجرای برنامه اتصال اینترنت را بررسی کنید.</p></body></html>' > www/index.html
       - name: Generate Android project
         run: npx cap add android
-
       - name: Sync Capacitor
         run: npx cap sync android
-
-      - name: Generate branded launcher icons
+      - name: Generate launcher icons
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick
-          mkdir -p /tmp/drazon-icons
-          cp assets/drazon-dragon-icon.png /tmp/drazon-source.png
-          convert /tmp/drazon-source.png -resize 432x432 /tmp/drazon-icons/icon.png
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             case "$density" in
               mdpi) size=48; adaptive=108 ;;
@@ -88,81 +58,39 @@ jobs:
             esac
             dir="android/app/src/main/res/mipmap-$density"
             mkdir -p "$dir"
-            convert /tmp/drazon-icons/icon.png -resize ${size}x${size} "$dir/ic_launcher.png"
-            convert /tmp/drazon-icons/icon.png -resize ${size}x${size} "$dir/ic_launcher_round.png"
-            convert /tmp/drazon-icons/icon.png -resize ${adaptive}x${adaptive} "$dir/ic_launcher_foreground.png"
+            convert assets/drazon-dragon-icon.png -resize ${size}x${size} "$dir/ic_launcher.png"
+            cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
+            convert assets/drazon-dragon-icon.png -resize ${adaptive}x${adaptive} "$dir/ic_launcher_foreground.png"
           done
           mkdir -p android/app/src/main/res/mipmap-anydpi-v26
           cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@android:color/transparent" />
-              <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+            <background android:drawable="@android:color/transparent"/>
+            <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
           </adaptive-icon>
           XML
-          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml <<'XML'
-          <?xml version="1.0" encoding="utf-8"?>
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@android:color/transparent" />
-              <foreground android:drawable="@mipmap/ic_launcher_foreground" />
-          </adaptive-icon>
-          XML
-
-      - name: Set Android version and release signing
+          cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+      - name: Set Android version
         env:
           RELEASE_VERSION: ${{ inputs.version || '1.0.2' }}
           BUILD_NUMBER: ${{ github.run_number }}
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          test -n "$ANDROID_KEYSTORE_BASE64" || (echo "Missing ANDROID_KEYSTORE_BASE64 secret" && exit 1)
-          test -n "$ANDROID_KEYSTORE_PASSWORD" || (echo "Missing ANDROID_KEYSTORE_PASSWORD secret" && exit 1)
-          test -n "$ANDROID_KEY_ALIAS" || (echo "Missing ANDROID_KEY_ALIAS secret" && exit 1)
-          test -n "$ANDROID_KEY_PASSWORD" || (echo "Missing ANDROID_KEY_PASSWORD secret" && exit 1)
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/drazon-release.jks
           python3 - <<'PY'
-          import os, re
-          p = "android/app/build.gradle"
-          s = open(p, encoding="utf-8").read()
-          s, n1 = re.subn(r'versionCode\\s*(?:=\\s*)?\\d+', f'versionCode {os.environ["BUILD_NUMBER"]}', s, count=1)
-          s, n2 = re.subn(r'versionName\\s*(?:=\\s*)?"[^"]+"', f'versionName "{os.environ["RELEASE_VERSION"]}"', s, count=1)
-          if n1 != 1 or n2 != 1:
-              raise SystemExit("Could not safely set Android versionCode/versionName")
-          s += """
-          android {
-              signingConfigs {
-                  release {
-                      storeFile file("drazon-release.jks")
-                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
-                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
-                  }
-              }
-              buildTypes {
-                  release {
-                      signingConfig signingConfigs.release
-                      minifyEnabled false
-                  }
-              }
-          }
-          """
-          open(p, "w", encoding="utf-8").write(s)
+          import os,re
+          p="android/app/build.gradle"
+          s=open(p,encoding="utf-8").read()
+          s,n1=re.subn(r'versionCode\s*(?:=\s*)?\d+',f'versionCode {os.environ["BUILD_NUMBER"]}',s,count=1)
+          s,n2=re.subn(r'versionName\s*(?:=\s*)?"[^"]+"',f'versionName "{os.environ["RELEASE_VERSION"]}"',s,count=1)
+          if n1 != 1 or n2 != 1: raise SystemExit("Could not set Android version")
+          open(p,"w",encoding="utf-8").write(s)
           PY
-
-      - name: Build signed release APK
+      - name: Build installable APK (debug-signed)
         working-directory: android
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew assembleRelease --no-daemon
-
+        run: ./gradlew assembleDebug --no-daemon
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk DRAZON-JOURNAL.apk
-
-      - name: Publish stable download release
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk DRAZON-JOURNAL.apk
+      - name: Publish APK
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-v${{ inputs.version || '1.0.2' }}
