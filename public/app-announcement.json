@@ -1,10 +1,10 @@
 {
-  "enabled": false,
-  "id": "",
-  "titleFa": "اطلاعیه DRAZON",
-  "titleEn": "DRAZON announcement",
-  "bodyFa": "",
-  "bodyEn": "",
+  "enabled": true,
+  "id": "update-notice-2026-12-23-01",
+  "titleFa": "بروزرسانی جدید DRAZON JOURNAL",
+  "titleEn": "New DRAZON JOURNAL update",
+  "bodyFa": "نسخه جدیدی از DRAZON JOURNAL منتشر شده است. لطفاً برای دریافت آخرین نسخه، وارد بخش تنظیمات شوید و از قسمت «بروزرسانی برنامه» اقدام به بروزرسانی کنید.",
+  "bodyEn": "A new version of DRAZON JOURNAL is available. Please open Settings and use the App Update section to install the latest version.",
   "actionLabelFa": "رفتن به تنظیمات بروزرسانی",
   "actionLabelEn": "Go to update settings"
 }
