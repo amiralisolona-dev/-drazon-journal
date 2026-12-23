@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "start": "node .output/server/index.mjs",
     "deploy": "npm run build && wrangler deploy",
-    "cf-typegen": "wrangler types"
+    "cf-typegen": "wrangler types",
+    "build:windows": "electron-builder --win nsis"
   },
   "overrides": {
     "rolldown": "1.2.1",
@@ -101,9 +102,41 @@
     "vitest": "^4.1.12",
     "@cloudflare/vite-plugin": "^1.0.0",
     "wrangler": "latest",
-    "@capacitor/cli": "8.7.1"
+    "@capacitor/cli": "8.7.1",
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
   },
   "engines": {
     "node": ">=22"
+  },
+  "version": "1.0.0",
+  "main": "desktop/main.cjs",
+  "build": {
+    "appId": "com.drazontrading.journal",
+    "productName": "DRAZON JOURNAL",
+    "directories": {
+      "output": "dist-installers"
+    },
+    "files": [
+      "desktop/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
   }
 }
