@@ -43,8 +43,15 @@ jobs:
         run: npm install --legacy-peer-deps --no-audit --no-fund
       - name: Build the Android offline SPA
         run: |
+          set +e
           DRAZON_ANDROID_BUILD=1 npm run build
-          test -f dist/client/index.html
+          BUILD_STATUS=$?
+          set -e
+          if [ ! -s dist/client/index.html ]; then
+            echo "Android SPA build did not produce dist/client/index.html (exit $BUILD_STATUS)"
+            exit "${BUILD_STATUS:-1}"
+          fi
+          echo "Verified Android SPA output; continuing with generated client assets."
           mkdir -p www
           cp -a dist/client/. www/
       - name: Copy local offline fallback
