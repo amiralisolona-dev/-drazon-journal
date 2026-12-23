@@ -5,13 +5,13 @@ on:
     branches: [drazon-journal-web]
     paths:
       - ".github/workflows/build-android-apk.yml"
-      - "public/drazon-symbol-real.svg"
+      - "public/drazon-launcher.svg"
   workflow_dispatch:
     inputs:
       version:
         description: Release version
         required: true
-        default: "1.0.4"
+        default: "1.0.5"
         type: string
 permissions:
   contents: write
@@ -59,9 +59,9 @@ jobs:
             esac
             dir="android/app/src/main/res/mipmap-$density"
             mkdir -p "$dir"
-            rsvg-convert -w "$size" -h "$size" public/drazon-symbol-real.svg -o "$dir/ic_launcher.png"
+            rsvg-convert -w "$size" -h "$size" public/drazon-launcher.svg -o "$dir/ic_launcher.png"
             cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
-            rsvg-convert -w "$adaptive" -h "$adaptive" public/drazon-symbol-real.svg -o "$dir/ic_launcher_foreground.png"
+            rsvg-convert -w "$adaptive" -h "$adaptive" public/drazon-launcher.svg -o "$dir/ic_launcher_foreground.png"
           done
           mkdir -p android/app/src/main/res/mipmap-anydpi-v26
           cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'XML'
@@ -83,7 +83,7 @@ jobs:
           sed -i 's|android:roundIcon="@[^"]*"|android:roundIcon="@mipmap/ic_launcher_round"|' android/app/src/main/AndroidManifest.xml
       - name: Set Android version
         env:
-          RELEASE_VERSION: ${{ inputs.version || '1.0.4' }}
+          RELEASE_VERSION: ${{ inputs.version || '1.0.5' }}
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
           python3 - <<'PY'
@@ -103,8 +103,8 @@ jobs:
       - name: Publish APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-v${{ inputs.version || '1.0.4' }}
-          name: DRAZON JOURNAL Android v${{ inputs.version || '1.0.4' }}
+          tag_name: android-v${{ inputs.version || '1.0.5' }}
+          name: DRAZON JOURNAL Android v${{ inputs.version || '1.0.5' }}
           target_commitish: drazon-journal-web
           files: DRAZON-JOURNAL.apk
           overwrite_files: true
