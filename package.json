@@ -109,7 +109,7 @@
   "engines": {
     "node": ">=22"
   },
-  "version": "1.0.1",
+  "version": "1.0.2",
   "main": "desktop/main.cjs",
   "build": {
     "appId": "com.drazontrading.journal",
@@ -129,7 +129,8 @@
             "x64"
           ]
         }
-      ]
+      ],
+      "icon": "desktop/icon.ico"
     },
     "nsis": {
       "oneClick": false,
