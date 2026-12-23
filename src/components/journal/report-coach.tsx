@@ -22,7 +22,8 @@ export function ReportCoach(){
   setSending(true);
   const isRetry=Boolean(retryText);
   const userMessage={role:'user' as const,content:question};
-  const baseMessages=data.messages.slice(-499);
+  const lastSaved=data.messages[data.messages.length-1];
+  const baseMessages=isRetry&&lastSaved?.role==='user'&&lastSaved.content===question?data.messages.slice(-500,-1):data.messages.slice(-499);
   try{
    if(!isRetry){
     const saved=saveMessages([...baseMessages,userMessage]);
