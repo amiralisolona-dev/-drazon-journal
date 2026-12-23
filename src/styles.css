@@ -245,3 +245,37 @@ body{background:var(--background);color:var(--foreground)}
 .chat-rich-content strong{font-weight:700;color:var(--foreground)}
 .chat-rich-content code{font-family:ui-monospace,SFMono-Regular,monospace;font-size:.92em;background:var(--background);border:1px solid var(--border);border-radius:4px;padding:1px 5px;direction:ltr;unicode-bidi:embed}
 .chat-rich-content em{font-style:italic}
+
+/* Performance report: monthly trading calendar and transparent discipline score */
+.analytics-lower-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:16px;margin-top:18px;align-items:start}
+.report-calendar,.discipline-score{min-width:0;padding:19px}
+.calendar-month-controls{display:flex;align-items:center;gap:8px}
+.calendar-month-controls strong{font-size:11px;white-space:nowrap}
+.calendar-month-controls .secondary-btn{width:32px;height:32px;min-height:32px;padding:0;display:grid;place-items:center}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:15px}
+.calendar-weekday{text-align:center;color:var(--muted-foreground);font-size:10px;padding:5px 0}
+.calendar-day{min-width:0;min-height:58px;border:1px solid var(--border);border-radius:9px;background:var(--background);color:var(--foreground);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.calendar-day strong{font-size:12px}
+.calendar-day small{font-size:8px;color:var(--muted-foreground)}
+.calendar-day.positive-day{background:color-mix(in srgb,var(--positive) 11%,var(--card));border-color:color-mix(in srgb,var(--positive) 35%,var(--border))}
+.calendar-day.negative-day{background:color-mix(in srgb,var(--negative) 10%,var(--card));border-color:color-mix(in srgb,var(--negative) 32%,var(--border))}
+.calendar-day.flat-day{background:var(--gold-tint);border-color:color-mix(in srgb,var(--primary) 30%,var(--border))}
+.calendar-day.selected{outline:2px solid var(--primary);outline-offset:1px}
+.calendar-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:13px;color:var(--muted-foreground);font-size:9px}
+.calendar-legend span{display:flex;align-items:center;gap:5px}
+.legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.positive-dot{background:var(--positive)}.negative-dot{background:var(--negative)}.flat-dot{background:var(--primary)}
+.calendar-selection{margin-top:14px;padding:12px;border-radius:10px;background:var(--secondary);font-size:11px}
+.calendar-selection p{margin:6px 0 0;color:var(--muted-foreground)}
+.score-display{display:flex;align-items:baseline;justify-content:center;margin:20px 0 12px;color:var(--primary)}
+.score-display strong{font-size:54px;line-height:1;font-weight:850;letter-spacing:-2px}
+.score-display span{font-size:14px;color:var(--muted-foreground);margin-inline-start:5px}
+.score-track{height:9px;border-radius:20px;background:var(--secondary);overflow:hidden}
+.score-track span{height:100%;display:block;border-radius:20px;background:linear-gradient(90deg,var(--primary),var(--positive));transition:width .25s ease}
+.score-breakdown{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.score-breakdown div{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px}
+.score-breakdown span{color:var(--muted-foreground)}
+.score-breakdown b{font-variant-numeric:tabular-nums}
+.score-note{margin-top:17px;padding-top:12px;border-top:1px solid var(--border);font-size:9px;line-height:1.9;color:var(--muted-foreground)}
+@media(max-width:800px){.analytics-lower-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.analytics-lower-grid{gap:12px;margin-top:13px}.report-calendar,.discipline-score{padding:14px}.calendar-grid{gap:4px}.calendar-day{min-height:50px;border-radius:7px}.calendar-day small{font-size:7px}.calendar-month-controls{gap:5px}.calendar-month-controls strong{font-size:9px}.score-display strong{font-size:48px}}
