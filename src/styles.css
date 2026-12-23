@@ -403,3 +403,21 @@ body{background:var(--background);color:var(--foreground)}
 .app-announcement-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:11px;background:var(--primary);color:var(--primary-foreground)}
 .app-announcement-copy{min-width:0;flex:1}.app-announcement-copy strong{display:block;font-size:12px;font-weight:800;color:var(--foreground);margin:1px 0 4px}.app-announcement-copy p{font-size:11px;line-height:1.9;color:var(--muted-foreground);overflow-wrap:anywhere}.app-announcement-action{display:inline-flex;align-items:center;gap:5px;margin-top:8px;color:var(--primary);font-size:10px;font-weight:750}.app-announcement-close{width:30px;height:30px;flex:none;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--muted-foreground)}.app-announcement-close:active{background:var(--secondary)}
 @media(max-width:600px){.app-announcement{margin:10px 12px 0;padding:12px;gap:9px;border-radius:12px}.app-announcement-icon{width:34px;height:34px}.app-announcement-copy p{font-size:10px;line-height:1.85}.app-announcement-close{width:27px;height:27px}}
+
+
+/* Startup polish: lock the app viewport until the intro has finished. */
+html[data-drazon-splash-active="true"],html[data-drazon-splash-active="true"] body{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}
+.drazon-splash{touch-action:none;overscroll-behavior:none;}
+
+/* A slightly richer, gently drifting orange market layer on mobile. */
+@media(max-width:600px){
+ .drazon-splash-market{animation:market-arrive 1.2s ease .35s forwards!important;opacity:.34!important;filter:drop-shadow(0 0 16px rgba(226,128,48,.12));}
+ .market-candle{background:rgba(238,145,67,.62)!important;opacity:.52!important;filter:drop-shadow(0 0 7px rgba(238,145,67,.28))!important;animation:candle-float 3.4s ease-in-out infinite alternate!important;}
+ .market-candle:after{background:rgba(238,145,67,.22)!important;border-color:rgba(238,145,67,.72)!important;box-shadow:0 0 9px rgba(238,145,67,.12);}
+ .market-candle.c2,.market-candle.c7{animation-delay:.65s!important}
+ .market-candle.c3,.market-candle.c8{animation-delay:1.15s!important}
+ .market-candle.c4,.market-candle.c9{animation-delay:1.7s!important}
+ .market-candle.c5,.market-candle.c10{animation-delay:2.1s!important}
+ .market-candle.c6,.market-candle.c11,.market-candle.c12{animation-delay:.9s!important}
+}
+@keyframes candle-float{0%{transform:translateY(12px) scaleY(.88);opacity:.28}50%{opacity:.62}100%{transform:translateY(-13px) scaleY(1.08);opacity:.5}}
