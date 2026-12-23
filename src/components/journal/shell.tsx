@@ -8,16 +8,21 @@ export function JournalShell({children}:{children:ReactNode}){
  const path=useLocation().pathname;
  const [showSplash,setShowSplash]=useState(true);
  const [leavingSplash,setLeavingSplash]=useState(false);
+ const [minimumSplashTimeElapsed,setMinimumSplashTimeElapsed]=useState(false);
  useEffect(()=>{
-  if(!ready)return;
-  const leave=window.setTimeout(()=>setLeavingSplash(true),2650);
+  const minimumDuration=window.setTimeout(()=>setMinimumSplashTimeElapsed(true),12000);
+  return ()=>window.clearTimeout(minimumDuration);
+ },[]);
+ useEffect(()=>{
+  if(!ready||!minimumSplashTimeElapsed)return;
+  setLeavingSplash(true);
   const finish=window.setTimeout(()=>{
    document.documentElement.dataset['drazonSplashComplete']='true';
    window.dispatchEvent(new Event('drazon-splash-complete'));
    setShowSplash(false);
-  },3000);
-  return ()=>{window.clearTimeout(leave);window.clearTimeout(finish);};
- },[ready]);
+  },350);
+  return ()=>window.clearTimeout(finish);
+ },[ready,minimumSplashTimeElapsed]);
  return <div className="app-shell mobile-app-shell">
   <aside className="sidebar legacy-sidebar" aria-hidden="true"/>
   <div className="main-area">
