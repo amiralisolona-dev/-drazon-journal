@@ -8,6 +8,7 @@ import tsconfigPaths from "vite-tsconfig-paths";
 const androidOfflineBuild = process.env.DRAZON_ANDROID_BUILD === "1";
 
 export default defineConfig({
+  base: process.env.GITHUB_PAGES === "1" ? "/-drazon-journal/" : "/",
   plugins: [
     ...(!androidOfflineBuild ? [cloudflare({ viteEnvironment: { name: "ssr" } })] : []),
     tanstackStart(androidOfflineBuild ? { spa: { enabled: true } } : {}),
