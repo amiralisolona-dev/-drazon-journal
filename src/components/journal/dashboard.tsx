@@ -20,10 +20,22 @@ export function Dashboard(){
  const [activeNoteId,setActiveNoteId]=useState<string|null>(null);
  useEffect(()=>{
   const key='drazon_home_welcome_typed_session_v1';
-  try{if(sessionStorage.getItem(key)==='1'){setVisible(message);return;}sessionStorage.setItem(key,'1');}catch{}
-  let i=0;
-  const timer=window.setInterval(()=>{i+=1;setVisible(message.slice(0,i));if(i>=message.length)window.clearInterval(timer);},48);
-  return()=>window.clearInterval(timer);
+  try{if(sessionStorage.getItem(key)==='1'){setVisible(message);return;}}catch{}
+  let typingTimer:number|undefined;
+  let startTimer:number|undefined;
+  const startTyping=()=>{
+   if(typingTimer!==undefined)return;
+   try{sessionStorage.setItem(key,'1');}catch{}
+   let i=0;
+   typingTimer=window.setInterval(()=>{i+=1;setVisible(message.slice(0,i));if(i>=message.length&&typingTimer!==undefined)window.clearInterval(typingTimer);},48);
+  };
+  if(document.documentElement.dataset['drazonSplashComplete']==='true')startTyping();
+  else window.addEventListener('drazon-splash-complete',startTyping,{once:true});
+  return()=>{
+   window.removeEventListener('drazon-splash-complete',startTyping);
+   if(startTimer!==undefined)window.clearTimeout(startTimer);
+   if(typingTimer!==undefined)window.clearInterval(typingTimer);
+  };
  },[message]);
  const activeIndex=sortedNotes.findIndex(note=>note.id===activeNoteId);
  const selectedIndex=activeIndex>=0?activeIndex:sortedNotes.length-1;
