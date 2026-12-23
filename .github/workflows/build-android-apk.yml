@@ -5,6 +5,13 @@ on:
     branches: [android-local-bundle-base]
     paths:
       - ".github/workflows/build-android-apk.yml"
+      - "src/**"
+      - "public/**"
+      - "assets/**"
+      - "package.json"
+      - "capacitor.config.json"
+      - "vite.android.config.ts"
+      - "drazon-emblem.svg"
   workflow_dispatch:
     inputs:
       version:
@@ -50,19 +57,23 @@ jobs:
       - name: Install dependencies and Capacitor Android
         run: |
           npm install --legacy-peer-deps --no-audit --no-fund
-          npm install --no-save --package-lock=false --legacy-peer-deps @capacitor/core@8.7.1 @capacitor/cli@8.7.1 @capacitor/android@8.7.1 @capacitor/app@8.1.2 @capacitor/browser@8.0.5
 
       - name: Build self-contained Android web bundle
         run: npm run build:android
 
       - name: Verify local app entry point
         run: |
-          test -s dist/client/index.html
-          if grep -Eq 'server:[[:space:]]*\{[^}]*url:' capacitor.config.json; then
-            echo "Capacitor must not load the live website through server.url"
-            exit 1
-          fi
-          echo "Local Android web entry point verified; external API endpoints may remain for online features."
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const config = JSON.parse(fs.readFileSync("capacitor.config.json", "utf8"));
+          if (config.server?.url) throw new Error("Capacitor server.url is forbidden in the isolated APK.");
+          if (config.webDir !== "dist/client") throw new Error("Expected Capacitor webDir to be dist/client.");
+          if (!fs.existsSync("dist/client/index.html")) throw new Error("The Android SPA entry point was not generated.");
+          const html = fs.readFileSync("dist/client/index.html", "utf8");
+          if (!/<script[^>]+type="module"[^>]+src=/.test(html)) throw new Error("Built entry point has no local module bundle.");
+          if (!fs.existsSync("dist/client/assets")) throw new Error("Built local assets directory is missing.");
+          console.log("Verified: APK uses the locally built DRAZON JOURNAL bundle, not server.url.");
+          NODE
 
       - name: Generate Android project
         run: npx cap add android
