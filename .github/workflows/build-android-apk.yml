@@ -41,19 +41,18 @@ jobs:
           "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
       - name: Install project dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
-      - name: Install Capacitor
-        run: npm install --no-save --package-lock=false --legacy-peer-deps @capacitor/core@8.7.1 @capacitor/cli@8.7.1 @capacitor/android@8.7.1 @capacitor/app@8.1.2 @capacitor/browser@8.0.5 @capacitor/splash-screen@8.0.2
-      - name: Build offline Android web app
-        env:
-          DRAZON_ANDROID_BUILD: "1"
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+      - name: Build the Android offline SPA
         run: |
-          npm run build
-          test -f .output/public/_shell.html
+          DRAZON_ANDROID_BUILD=1 npm run build
+          test -f .output/public/index.html
           mkdir -p www
           cp -a .output/public/. www/
-          cp www/_shell.html www/index.html
       - name: Copy local offline fallback
         run: cp public/offline.html www/offline.html
+      - name: Install Capacitor Android
+        run: npm install --no-save --package-lock=false --legacy-peer-deps @capacitor/android@8.7.1
       - name: Generate Android project
         run: npx cap add android
       - name: Sync Capacitor
