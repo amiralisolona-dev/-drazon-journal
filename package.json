@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "start": "node .output/server/index.mjs",
     "deploy": "npm run build && wrangler deploy",
-    "cf-typegen": "wrangler types"
+    "cf-typegen": "wrangler types",
+    "build:android": "vite build --config vite.android.config.ts"
   },
   "overrides": {
     "rolldown": "1.2.1",
