@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react';
-import {AlertCircle,LockKeyhole,RotateCcw,Send,Sparkles,Trash2} from 'lucide-react';
+import {AlertCircle,ArrowDown,LockKeyhole,RotateCcw,Send,Sparkles,Trash2} from 'lucide-react';
 import {useJournal} from './provider';
 import {metrics} from '@/lib/journal';
 import {askCoach} from '@/lib/integration';
@@ -10,10 +10,13 @@ export function ReportCoach(){
  const [error,setError]=useState('');
  const [sending,setSending]=useState(false);
  const [retryMessage,setRetryMessage]=useState('');
+ const [showScrollToBottom,setShowScrollToBottom]=useState(false);
  const bodyRef=useRef<HTMLDivElement>(null);
  const m=metrics(data.trades);
  const visibleMessages=data.messages.slice(-40);
- useEffect(()=>{const el=bodyRef.current;if(el)el.scrollTo({top:el.scrollHeight,behavior:'smooth'});},[data.messages,sending,error]);
+ useEffect(()=>{const el=bodyRef.current;if(el){el.scrollTo({top:el.scrollHeight,behavior:'smooth'});setShowScrollToBottom(false);}},[data.messages,sending,error]);
+ function handleChatScroll(){const el=bodyRef.current;if(!el)return;setShowScrollToBottom(el.scrollHeight-el.scrollTop-el.clientHeight>120);}
+ function scrollToLatest(){const el=bodyRef.current;if(!el)return;el.scrollTo({top:el.scrollHeight,behavior:'smooth'});setShowScrollToBottom(false);}
  async function send(e?:FormEvent, retryText?:string){
   e?.preventDefault();
   const question=(retryText??input).trim();
@@ -54,10 +57,13 @@ export function ReportCoach(){
   <div className="report-coach-heading"><div><span className="eyebrow">DRAZON INTELLIGENCE</span><h1>{t('گفت‌وگو با مربی هوشمند','Chat with DRAZON AI')}</h1><p>{t('دستیار تخصصی ترید و بازارهای مالی','Your dedicated trading and markets assistant')}</p></div><div className="ai-icon small"><Sparkles size={20}/></div></div>
   <div className="panel chat-panel coach-chat-full">
    <div className="panel-header"><div className="chat-title"><div className="ai-icon small"><Sparkles size={20}/></div><div><h2>DRAZON AI</h2><p>{t('همراه هوشمند معاملاتی تو','Your intelligent trading companion')}</p></div></div><div className="chat-header-actions"><span className="chat-count">{t(String(visibleMessages.length)+' از ۴۰ پیام اخیر',String(visibleMessages.length)+' of the latest 40 messages')}</span><button className="icon-btn" type="button" aria-label={t('پاک کردن گفتگو','Clear chat')} title={t('پاک کردن گفتگو','Clear chat')} onClick={()=>{if(confirm(t('تاریخچه این گفتگو پاک شود؟','Clear this chat history?'))){saveMessages([]);setError('');setRetryMessage('');}}}><Trash2 size={18}/></button></div></div>
-   <div className="chat-body coach-chat-body" ref={bodyRef}>
+   <div className="coach-chat-scroll-wrap">
+   <div className="chat-body coach-chat-body" ref={bodyRef} onScroll={handleChatScroll}>
     {!visibleMessages.length?<div className="coach-welcome"><div className="ai-icon"><Sparkles size={29}/></div><h2>{t('سلام! خوش اومدی 👋','Hey! Good to see you 👋')}</h2><p>{t('درباره بازار، تحلیل، استراتژی یا عملکرد معاملاتت هر سؤالی داری بپرس.','Ask about markets, analysis, strategy, or your trading performance.')}</p></div>:visibleMessages.map((message,i)=><div className={'chat-message '+message.role} key={data.messages.length-visibleMessages.length+i}><strong>{message.role==='assistant'?'DRAZON AI':t('شما','You')}</strong><p>{message.content}</p></div>)}
     {sending&&<div className="chat-message assistant chat-pending" role="status" aria-label={t('در حال نوشتن پاسخ','Assistant is typing')}><strong>DRAZON AI</strong><div className="typing-indicator"><i/><i/><i/></div></div>}
     {error&&<div role="alert" className="chat-error"><AlertCircle size={18}/><p>{error}</p><button className="text-button" type="button" onClick={()=>void send(undefined,retryMessage)} disabled={!retryMessage||sending}><RotateCcw size={15}/>{t('تلاش مجدد','Retry')}</button></div>}
+   </div>
+   {showScrollToBottom&&<button className="chat-scroll-bottom" type="button" onClick={scrollToLatest} aria-label={t("رفتن به آخر گفتگو","Go to latest message")} title={t("رفتن به آخر گفتگو","Go to latest message")}><ArrowDown size={19}/></button>}
    </div>
    <div className="connection-notice"><LockKeyhole size={14}/>{t('گفتگو روی همین دستگاه ذخیره می‌شود • بدون نیاز به لایسنس','Chat is stored on this device • no license required')}</div>
    <form className="chat-composer coach-chat-composer" onSubmit={send}><textarea aria-label={t('پیام خود را بنویس','Write a message')} value={input} onChange={e=>setInput(e.target.value)} placeholder={t('پیامت رو اینجا بنویس…','Write your message…')} rows={2}/><button className="primary-btn" type="submit" disabled={!input.trim()||sending} aria-label={t('ارسال پیام','Send message')}><Send size={18}/></button></form>
