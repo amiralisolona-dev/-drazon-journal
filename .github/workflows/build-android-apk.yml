@@ -47,13 +47,20 @@ jobs:
           DRAZON_ANDROID_BUILD=1 npm run build
           BUILD_STATUS=$?
           set -e
-          if [ ! -s dist/client/index.html ]; then
-            echo "Android SPA build did not produce dist/client/index.html (exit $BUILD_STATUS)"
-            exit "${BUILD_STATUS:-1}"
+          if [ "$BUILD_STATUS" -ne 0 ]; then
+            echo "Android SPA build failed with exit $BUILD_STATUS"
+            exit "$BUILD_STATUS"
           fi
-          echo "Verified Android SPA output; continuing with generated client assets."
+          if [ ! -s dist/client/_shell.html ]; then
+            echo "TanStack SPA shell was not generated at dist/client/_shell.html"
+            find dist/client -maxdepth 3 -type f | sort | head -100
+            exit 1
+          fi
+          echo "Verified TanStack SPA shell; packaging it as the local Capacitor index.html."
+          rm -rf www
           mkdir -p www
           cp -a dist/client/. www/
+          cp dist/client/_shell.html www/index.html
       - name: Copy local offline fallback
         run: |
           mkdir -p www
