@@ -11,16 +11,19 @@ export const existingSupabase = {
 const DEVICE_KEY = "drazon_journal_device_id_v1";
 const LICENSE_KEY = "drazon_journal_license_code_v1";
 const LICENSE_INFO_KEY = "drazon_journal_license_info_v1";
+const WEB_SESSION_KEY = "drazon_journal_web_session_v1";
 
 export type ActivationResult = {
   valid: true;
   device?: unknown;
   maxDevices?: number;
   expiresAt?: string | null;
+  sessionToken?: string;
 };
 
 export type StoredLicense = {
-  code: string;
+  code?: string;
+  webSessionToken?: string;
   maxDevices?: number;
   expiresAt?: string | null;
   activatedAt: string;
@@ -48,6 +51,9 @@ async function postFunction<T>(name: string, body: unknown, timeout = 20000): Pr
         license_invalid_or_expired: "کد لایسنس نامعتبر، غیرفعال یا منقضی شده است.",
         device_not_activated: "این دستگاه هنوز فعال نشده است.",
         device_limit_reached: "ظرفیت فعال‌سازی این لایسنس روی دو دستگاه تکمیل شده است.",
+        web_link_invalid_or_used: "این لینک قبلاً استفاده شده یا اعتبار آن به پایان رسیده است.",
+        source_device_inactive: "دستگاه اصلی این لایسنس دیگر فعال نیست.",
+        web_session_invalid: "نشست نسخه وب معتبر نیست؛ دوباره از لینک فعال‌سازی استفاده کن.",
         ai_busy: "مربی در این لحظه به‌خاطر شلوغی سرویس نمی‌تواند پاسخ بدهد. لطفاً حدود ۱۵ تا ۳۰ ثانیه صبر کن و دوباره تلاش کن.",
         ai_provider_error: "سرویس هوشمند فعلاً پاسخ نمی‌دهد. کمی بعد دوباره تلاش کن.",
         server_not_configured: "تنظیمات سرویس هوشمند کامل نیست.",
@@ -75,13 +81,14 @@ export function getOrCreateDeviceId(): string {
 }
 
 export function getStoredLicense(): StoredLicense | null {
-  const code = localStorage.getItem(LICENSE_KEY);
-  if (!code) return null;
+  const code = localStorage.getItem(LICENSE_KEY) || undefined;
+  const webSessionToken = localStorage.getItem(WEB_SESSION_KEY) || undefined;
+  if (!code && !webSessionToken) return null;
   try {
     const info = JSON.parse(localStorage.getItem(LICENSE_INFO_KEY) ?? "{}") as Partial<StoredLicense>;
-    return { code, activatedAt: info.activatedAt ?? "", maxDevices: info.maxDevices, expiresAt: info.expiresAt };
+    return { code, webSessionToken, activatedAt: info.activatedAt ?? "", maxDevices: info.maxDevices, expiresAt: info.expiresAt };
   } catch {
-    return { code, activatedAt: "" };
+    return { code, webSessionToken, activatedAt: "" };
   }
 }
 
@@ -93,14 +100,48 @@ export function saveStoredLicense(code: string, result: ActivationResult): Store
     activatedAt: new Date().toISOString(),
   };
   localStorage.setItem(LICENSE_KEY, code);
+  localStorage.removeItem(WEB_SESSION_KEY);
   localStorage.setItem(LICENSE_INFO_KEY, JSON.stringify(stored));
   return stored;
 }
 
 export async function validateStoredLicense(): Promise<ActivationResult> {
   const stored = getStoredLicense();
+  if (stored?.webSessionToken) {
+    const result = await postFunction<ActivationResult>("journal-license-web-session", {
+      sessionToken: stored.webSessionToken,
+      deviceId: getOrCreateDeviceId(),
+    });
+    if (result.valid !== true) throw new Error("نشست نسخه وب معتبر نیست.");
+    return result;
+  }
   if (!stored?.code) throw new Error("برای ادامه، ابتدا لایسنس خود را در تنظیمات فعال کن.");
   return activateLicense(stored.code);
+}
+
+export async function createWebLicenseLink(code: string): Promise<{ webUrl: string; expiresAt: string }> {
+  return postFunction("journal-license-web-link", {
+    code: code.trim(),
+    deviceId: getOrCreateDeviceId(),
+  });
+}
+
+export async function redeemWebLicenseLink(token: string): Promise<ActivationResult> {
+  const result = await postFunction<ActivationResult>("journal-license-web-redeem", {
+    token,
+    deviceId: getOrCreateDeviceId(),
+  });
+  if (result.valid !== true || typeof result.sessionToken !== "string") {
+    throw new Error("لینک فعال‌سازی معتبر نیست یا قبلاً استفاده شده است.");
+  }
+  localStorage.removeItem(LICENSE_KEY);
+  localStorage.setItem(WEB_SESSION_KEY, result.sessionToken);
+  localStorage.setItem(LICENSE_INFO_KEY, JSON.stringify({
+    activatedAt: new Date().toISOString(),
+    maxDevices: result.maxDevices,
+    expiresAt: result.expiresAt,
+  }));
+  return result;
 }
 
 export async function activateLicense(code: string): Promise<ActivationResult> {
@@ -123,9 +164,9 @@ export async function askCoach(args: {
   images?: Array<{label:string;dataUrl:string}>;
 }): Promise<string> {
   const license = getStoredLicense();
-  if (!license?.code) throw new Error("برای ارسال پیام به مربی، ابتدا لایسنس را فعال کن.");
+  if (!license?.code && !license?.webSessionToken) throw new Error("برای ارسال پیام به مربی، ابتدا لایسنس را فعال کن.");
   const result = await postFunction<{ answer?: string }>(existingSupabase.coachFunction, {
-    code: license.code,
+    ...(license.webSessionToken ? { sessionToken: license.webSessionToken } : { code: license.code }),
     deviceId: getOrCreateDeviceId(),
     message: args.message.trim(),
     history: args.history.slice(-6),
