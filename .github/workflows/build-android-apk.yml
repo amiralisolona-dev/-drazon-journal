@@ -4,14 +4,13 @@ on:
   push:
     branches: [drazon-journal-web]
     paths:
-      - ".github/workflows/build-android-apk.yml"
       - "public/drazon-launcher.svg"
   workflow_dispatch:
     inputs:
       version:
         description: Release version
         required: true
-        default: "1.0.5"
+        default: "1.0.6"
         type: string
 permissions:
   contents: write
@@ -93,7 +92,7 @@ jobs:
           sed -i 's|android:roundIcon="@[^"]*"|android:roundIcon="@mipmap/ic_launcher_round"|' android/app/src/main/AndroidManifest.xml
       - name: Set Android version
         env:
-          RELEASE_VERSION: ${{ inputs.version || '1.0.5' }}
+          RELEASE_VERSION: ${{ inputs.version || '1.0.6' }}
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
           python3 - <<'PY'
@@ -113,8 +112,8 @@ jobs:
       - name: Publish APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-v${{ inputs.version || '1.0.5' }}
-          name: DRAZON JOURNAL Android v${{ inputs.version || '1.0.5' }}
+          tag_name: android-v${{ inputs.version || '1.0.6' }}
+          name: DRAZON JOURNAL Android v${{ inputs.version || '1.0.6' }}
           target_commitish: drazon-journal-web
           files: DRAZON-JOURNAL.apk
           overwrite_files: true
