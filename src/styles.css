@@ -295,3 +295,34 @@ body{background:var(--background);color:var(--foreground)}
 
 /* Subtle ownership notice at the very bottom of Settings */
 .settings-legal-note{margin:22px auto 4px;max-width:760px;padding:0 12px;text-align:center;color:var(--muted-foreground);font-size:8px;line-height:1.9;opacity:.58;font-weight:400}
+
+
+/* DRAZON JOURNAL — dedicated cinematic entry screen */
+.drazon-splash{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,color-mix(in srgb,var(--primary) 12%,transparent) 0%,transparent 42%),var(--background);color:var(--foreground);opacity:1;transition:opacity .34s ease,visibility .34s ease;isolation:isolate}
+.drazon-splash::before,.drazon-splash::after{content:"";position:absolute;left:50%;top:44%;width:min(78vw,620px);aspect-ratio:1;border:1px solid color-mix(in srgb,var(--primary) 9%,transparent);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.drazon-splash::after{width:min(58vw,450px);border-style:dashed;opacity:.5;animation:drazon-splash-spin 28s linear infinite}
+.drazon-splash.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.drazon-splash-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;width:min(86vw,390px);text-align:center}
+.drazon-splash-mark{position:relative;width:154px;height:154px;display:grid;place-items:center;margin-bottom:26px;animation:drazon-mark-arrive 1.15s cubic-bezier(.2,.8,.2,1) both}
+.drazon-splash-mark img{position:relative;z-index:2;width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--primary) 28%,transparent));animation:drazon-logo-breathe 3s ease-in-out 1.1s infinite}
+.drazon-splash-halo{position:absolute;inset:16px;border:1px solid color-mix(in srgb,var(--primary) 40%,transparent);border-radius:50%;box-shadow:0 0 35px color-mix(in srgb,var(--primary) 13%,transparent),inset 0 0 24px color-mix(in srgb,var(--primary) 8%,transparent);animation:drazon-halo-pulse 2.8s ease-in-out infinite}
+.drazon-splash-orbit{position:absolute;border:1px solid color-mix(in srgb,var(--primary) 32%,transparent);border-radius:50%;pointer-events:none}
+.drazon-splash-orbit.orbit-one{inset:3px;transform:rotate(-28deg) scaleY(.42);animation:drazon-splash-spin 8s linear infinite}
+.drazon-splash-orbit.orbit-two{inset:3px;transform:rotate(62deg) scaleY(.42);animation:drazon-splash-spin 11s linear infinite reverse}
+.drazon-splash-brand{font-family:Manrope,'Vazirmatn',sans-serif;font-size:clamp(25px,6vw,34px);font-weight:800;letter-spacing:3.2px;line-height:1.2;direction:ltr;opacity:0;animation:drazon-copy-arrive .8s ease .55s forwards}
+.drazon-splash-brand span{color:var(--primary);font-weight:500}
+.drazon-splash-tagline{display:flex;align-items:center;gap:10px;margin-top:13px;color:var(--muted-foreground);font-family:Manrope,sans-serif;font-size:9px;font-weight:700;letter-spacing:2.1px;direction:ltr;opacity:0;animation:drazon-copy-arrive .8s ease .85s forwards}
+.drazon-splash-tagline i{width:3px;height:3px;border-radius:50%;background:var(--primary);display:block}
+.drazon-splash-progress{width:min(68vw,250px);height:3px;margin-top:42px;border-radius:10px;background:color-mix(in srgb,var(--primary) 15%,var(--border));overflow:hidden;direction:ltr;opacity:0;animation:drazon-copy-arrive .5s ease 1s forwards}
+.drazon-splash-progress span{display:block;width:100%;height:100%;border-radius:inherit;background:linear-gradient(90deg,color-mix(in srgb,var(--primary) 50%,transparent),var(--primary),#fff);transform:scaleX(0);transform-origin:left;animation:drazon-progress-fill 5.05s cubic-bezier(.18,.72,.24,1) 0.15s forwards;box-shadow:0 0 12px color-mix(in srgb,var(--primary) 55%,transparent)}
+.drazon-splash-loading{margin-top:13px;color:var(--muted-foreground);font-family:Manrope,'Vazirmatn',sans-serif;font-size:8px;letter-spacing:1.7px;opacity:0;animation:drazon-copy-arrive .6s ease 1.05s forwards}
+.drazon-splash-footer{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));left:15px;right:15px;text-align:center;color:var(--muted-foreground);font-family:Manrope,sans-serif;font-size:8px;letter-spacing:1.2px;opacity:0;animation:drazon-copy-arrive .7s ease 1.2s forwards}
+.drazon-splash-footer span{padding:0 7px;color:var(--primary)}
+@keyframes drazon-mark-arrive{0%{opacity:0;transform:translateY(22px) scale(.72) rotate(-12deg);filter:blur(8px)}65%{opacity:1;transform:translateY(-3px) scale(1.035) rotate(2deg);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+@keyframes drazon-copy-arrive{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes drazon-splash-spin{to{rotate:360deg}}
+@keyframes drazon-logo-breathe{0%,100%{transform:scale(1);filter:drop-shadow(0 0 13px color-mix(in srgb,var(--primary) 24%,transparent))}50%{transform:scale(1.045);filter:drop-shadow(0 0 25px color-mix(in srgb,var(--primary) 48%,transparent))}}
+@keyframes drazon-halo-pulse{0%,100%{opacity:.55;transform:scale(.97)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes drazon-progress-fill{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+@media(max-width:600px){.drazon-splash-mark{width:138px;height:138px;margin-bottom:23px}.drazon-splash-mark img{width:100px;height:100px}.drazon-splash-brand{font-size:27px;letter-spacing:2.3px}.drazon-splash-tagline{font-size:8px;gap:8px;letter-spacing:1.7px}.drazon-splash-progress{margin-top:36px}.drazon-splash-footer{font-size:7px;letter-spacing:.8px}}
+@media(prefers-reduced-motion:reduce){.drazon-splash::after,.drazon-splash-orbit,.drazon-splash-mark,.drazon-splash-mark img,.drazon-splash-halo,.drazon-splash-brand,.drazon-splash-tagline,.drazon-splash-progress,.drazon-splash-loading,.drazon-splash-footer{animation:none;opacity:1;transform:none;filter:none}.drazon-splash-progress span{transform:scaleX(1)}}
