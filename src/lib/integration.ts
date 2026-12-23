@@ -1,3 +1,5 @@
+import { Capacitor } from "@capacitor/core";
+
 const SUPABASE_URL = "https://zxgxjtnaxaojkvsojbay.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp4Z3hqdG5heGFvamt2c29qYmF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MTkwNjIsImV4cCI6MjExMTk5NTA2Mn0.JeoQBPlDcgxQ7pnfJQEbqe78OcX21FR34uYOXac4bdU";
 
@@ -150,7 +152,7 @@ export async function activateLicense(code: string): Promise<ActivationResult> {
   const result = await postFunction<ActivationResult>(existingSupabase.activationFunction, {
     code: normalized,
     deviceId: getOrCreateDeviceId(),
-    deviceLabel: "DRAZON JOURNAL Web",
+    deviceLabel: Capacitor.isNativePlatform() ? "DRAZON JOURNAL Android" : "DRAZON JOURNAL Web",
   });
   if (result.valid !== true) throw new Error("فعال‌سازی مجوز تأیید نشد.");
   saveStoredLicense(normalized, result);
