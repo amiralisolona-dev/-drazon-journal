@@ -3,6 +3,7 @@ import {LayoutDashboard,BookOpen,ChartNoAxesCombined,Settings,Headset,Sparkles} 
 import {useEffect,useState,type ReactNode} from 'react';
 import {useJournal} from './provider';
 
+// The splash stays visible for at least 12 seconds while the journal prepares underneath.
 export function JournalShell({children}:{children:ReactNode}){
  const {t,ready,error}=useJournal();
  const path=useLocation().pathname;
